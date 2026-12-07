@@ -1,560 +1,1935 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FLS HR - API Endpoints Tester</title>
-  <style>
-    :root{
-      --primary:#4f46e5; --primary-dark:#4338ca; --success:#10b981;
-      --danger:#ef4444; --gray-50:#f9fafb; --gray-100:#f3f4f6;
-      --gray-200:#e5e7eb; --gray-600:#4b5563; --gray-700:#374151;
-      --gray-900:#111827; --bg:#f5f7fa; --border:#e5e7eb;
-    }
-    *{margin:0;padding:0;box-sizing:border-box}
-    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-         background:var(--bg);color:var(--gray-900);min-height:100vh}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E7C6B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>دوامي — الحضور والطلبات</title>
+<style>
+:root{
+  --bg:#F2F5F7;
+  --card:#FFFFFF;
+  --ink:#0E1B2A;
+  --muted:#64748B;
+  --faint:#94A3B8;
+  --line:#E6EBF0;
+  --brand:#0E7C6B;
+  --brand-2:#12A48C;
+  --brand-soft:#E4F4F0;
+  --amber:#B45309;
+  --amber-soft:#FEF3C7;
+  --red:#B42318;
+  --red-soft:#FEE4E2;
+  --green:#067647;
+  --green-soft:#DCFAE6;
+  --blue:#1D4ED8;
+  --blue-soft:#E0E9FF;
+  --radius:18px;
+  --shadow:0 1px 2px rgba(16,24,40,.05), 0 10px 26px -16px rgba(16,24,40,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:#E7ECEF;
+  color:var(--ink);
+  font-family:"Noto Kufi Arabic","Noto Sans Arabic","SF Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+  direction:rtl;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.55;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+#app{
+  max-width:460px;margin:0 auto;min-height:100vh;background:var(--bg);
+  position:relative;overflow-x:hidden;
+  box-shadow:0 0 60px rgba(15,23,42,.12);
+}
+.screen{padding-bottom:104px;min-height:100vh}
+.body{padding:16px}
 
-    /* ===== Login ===== */
-    .login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;
-      background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);padding:20px}
-    .login-card{background:#fff;border-radius:16px;padding:40px;width:100%;max-width:420px;
-      box-shadow:0 20px 60px rgba(0,0,0,.3)}
-    .login-card h1{text-align:center;color:var(--primary);margin-bottom:8px;font-size:28px}
-    .login-card p{text-align:center;color:var(--gray-600);margin-bottom:30px}
-    .tabs{display:flex;gap:8px;margin-bottom:20px;background:var(--gray-100);padding:4px;border-radius:8px}
-    .tab{flex:1;padding:10px;text-align:center;border:none;background:transparent;cursor:pointer;
-      border-radius:6px;font-weight:500;color:var(--gray-600);transition:.2s}
-    .tab.active{background:#fff;color:var(--primary);box-shadow:0 2px 4px rgba(0,0,0,.1)}
-    .form-group{margin-bottom:16px}
-    .form-group label{display:block;margin-bottom:6px;color:var(--gray-700);font-size:14px;font-weight:500}
-    .form-group input{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px}
-    .form-group input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
-    .btn{padding:12px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;
-      cursor:pointer;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-    .btn-primary{background:var(--primary);color:#fff;width:100%}
-    .btn-primary:hover{background:var(--primary-dark)}
-    .btn-primary:disabled{opacity:.6;cursor:not-allowed}
-    .btn-secondary{background:var(--gray-100);color:var(--gray-700)}
-    .btn-secondary:hover{background:var(--gray-200)}
-    .btn-success{background:var(--success);color:#fff}
-    .btn-sm{padding:8px 14px;font-size:13px}
-    .error-msg{color:var(--danger);font-size:13px;margin-top:10px;padding:10px;
-      background:#fef2f2;border-radius:6px;display:none}
-    .hidden{display:none!important}
+/* ---------- app bar ---------- */
+.appbar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;
+  padding:14px 14px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.appbar h1{font-size:16px;margin:0;font-weight:700;flex:1;text-align:center}
+.appbar .sub{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:2px}
+.icon-btn{
+  width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:#fff;
+  display:grid;place-items:center;color:var(--ink);cursor:pointer;position:relative;flex:0 0 auto;
+}
+.icon-btn:active{transform:scale(.96)}
+.icon-btn.plain{border-color:transparent;background:transparent}
+.badge{
+  position:absolute;top:-4px;left:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;
+  background:var(--red);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;
+  border:2px solid #fff;
+}
 
-    /* ===== App ===== */
-    .header{background:#fff;padding:16px 24px;display:flex;align-items:center;
-      justify-content:space-between;box-shadow:0 1px 3px rgba(0,0,0,.1);
-      position:sticky;top:0;z-index:100}
-    .logo{font-size:20px;font-weight:700;color:var(--primary)}
-    .logo span{color:var(--gray-600);font-weight:400;font-size:14px;margin-right:8px}
-    .user-info{display:flex;align-items:center;gap:12px;font-size:14px}
-    .container{display:flex;min-height:calc(100vh - 65px)}
+/* ---------- hero ---------- */
+.hero{
+  background:linear-gradient(150deg,#0B6B5C 0%,#0E7C6B 45%,#13A78F 100%);
+  color:#fff;padding:18px 16px 22px;border-radius:0 0 28px 28px;position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;width:220px;height:220px;border-radius:50%;
+  background:rgba(255,255,255,.07);top:-120px;left:-60px;
+}
+.hero-top{display:flex;align-items:flex-start;gap:10px;position:relative;z-index:1}
+.hero-hello{font-size:12px;color:rgba(255,255,255,.78);font-weight:500}
+.hero-name{font-size:20px;font-weight:700;margin-top:1px;letter-spacing:-.2px}
+.hero-date{font-size:11.5px;color:rgba(255,255,255,.8);margin-top:10px;position:relative;z-index:1}
+.hero .icon-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22);color:#fff}
+.hero .badge{border-color:#0E7C6B}
+.shift-card{
+  margin-top:14px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);
+  border-radius:16px;padding:13px 14px;position:relative;z-index:1;backdrop-filter:blur(6px);
+}
+.shift-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shift-name{font-size:13.5px;font-weight:700}
+.chip-glass{
+  font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:999px;
+  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.24);
+}
+.shift-time{font-size:22px;font-weight:700;margin-top:6px;letter-spacing:.5px;direction:ltr;text-align:right}
+.shift-meta{display:flex;align-items:center;gap:6px;font-size:11.5px;color:rgba(255,255,255,.85);margin-top:6px}
+.shift-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin-top:11px;overflow:hidden}
+.shift-bar i{display:block;height:100%;background:#FDE68A;border-radius:3px}
+.shift-bar-label{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.75);margin-top:5px}
 
-    .sidebar{width:280px;background:#fff;border-left:1px solid var(--border);
-      padding:20px;overflow-y:auto;flex-shrink:0}
-    .sidebar h3{font-size:12px;text-transform:uppercase;color:var(--gray-600);
-      margin:20px 0 10px;letter-spacing:.5px}
-    .sidebar h3:first-child{margin-top:0}
-    .sidebar label{display:block;font-size:13px;color:var(--gray-700);margin:10px 0 4px;font-weight:500}
-    .sidebar input,.sidebar textarea{width:100%;padding:8px 10px;border:1px solid var(--border);
-      border-radius:6px;font-size:13px;font-family:monospace;margin-bottom:8px}
-    .sidebar textarea{min-height:60px;resize:vertical}
+/* ---------- cards ---------- */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.card + .card{margin-top:12px}
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}
+.sec-title h2{font-size:14px;margin:0;font-weight:700}
+.sec-title .link{font-size:12px;color:var(--brand);font-weight:600;cursor:pointer;background:none;border:0;padding:0}
 
-    .categories-nav{display:flex;flex-direction:column;gap:4px}
-    .category-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;
-      background:transparent;border:none;border-radius:8px;cursor:pointer;
-      text-align:right;font-size:14px;color:var(--gray-700);transition:.2s}
-    .category-btn:hover{background:var(--gray-100)}
-    .category-btn.active{background:var(--primary);color:#fff}
-    .category-btn .count{margin-right:auto;font-size:11px;padding:2px 8px;
-      border-radius:10px;background:var(--gray-100);color:var(--gray-600)}
-    .category-btn.active .count{background:rgba(255,255,255,.2);color:#fff}
+/* ---------- check-in ---------- */
+.punch{display:flex;flex-direction:column;gap:12px}
+.punch-head{display:flex;align-items:center;gap:11px}
+.punch-icon{
+  width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;
+  background:var(--brand-soft);color:var(--brand);
+}
+.punch-icon.done{background:var(--green-soft);color:var(--green)}
+.punch-icon.out{background:var(--amber-soft);color:var(--amber)}
+.punch-title{font-size:14px;font-weight:700}
+.punch-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  border:0;border-radius:14px;padding:14px 16px;font-size:14.5px;font-weight:700;cursor:pointer;
+  transition:transform .08s ease, filter .15s ease;
+}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:linear-gradient(135deg,#0E7C6B,#12A48C);color:#fff;box-shadow:0 8px 20px -10px rgba(14,124,107,.9)}
+.btn.danger{background:linear-gradient(135deg,#B42318,#E1483B);color:#fff;box-shadow:0 8px 20px -10px rgba(180,35,24,.8)}
+.btn.ghost{background:#fff;color:var(--brand);border:1.5px solid var(--brand-soft)}
+.btn.soft{background:var(--brand-soft);color:var(--brand)}
+.btn.neutral{background:#F1F5F9;color:var(--ink)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.small{padding:9px 12px;font-size:12.5px;border-radius:11px;width:auto}
 
-    .main-content{flex:1;padding:24px;overflow-y:auto}
-    .section-title{font-size:24px;margin-bottom:20px;color:var(--gray-900);
-      display:flex;align-items:center;gap:12px}
+.times{display:flex;gap:10px}
+.time-box{
+  flex:1;background:#F7FAFA;border:1px solid var(--line);border-radius:14px;padding:11px 12px;text-align:center;
+}
+.time-box .lbl{font-size:10.5px;color:var(--muted);font-weight:600}
+.time-box .val{font-size:19px;font-weight:700;margin-top:2px;direction:ltr}
+.time-box.in .val{color:var(--green)}
+.time-box.out .val{color:var(--amber)}
 
-    .endpoint-card{background:#fff;border-radius:12px;margin-bottom:12px;
-      border:1px solid var(--border);overflow:hidden;transition:box-shadow .2s}
-    .endpoint-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.06)}
-    .endpoint-header{padding:16px 20px;display:flex;align-items:center;gap:12px;
-      cursor:pointer;user-select:none}
-    .method-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:.5px}
-    .method-POST{background:#fef3c7;color:#92400e}
-    .method-GET{background:#dbeafe;color:#1e40af}
-    .endpoint-name{font-weight:600;font-family:monospace;font-size:14px;color:var(--gray-900)}
-    .endpoint-path{color:var(--gray-600);font-size:12px;font-family:monospace;margin-right:auto}
-    .expand-icon{transition:transform .2s;color:var(--gray-600)}
-    .endpoint-card.expanded .expand-icon{transform:rotate(180deg)}
-    .endpoint-body{padding:0 20px;max-height:0;overflow:hidden;transition:.3s}
-    .endpoint-card.expanded .endpoint-body{padding:0 20px 20px;max-height:2000px}
-    .endpoint-body label{display:block;font-size:13px;color:var(--gray-700);
-      margin:12px 0 6px;font-weight:500}
-    .endpoint-body textarea{width:100%;padding:10px 12px;border:1px solid var(--border);
-      border-radius:8px;font-family:monospace;font-size:13px;min-height:80px;
-      resize:vertical;direction:ltr;text-align:left}
-    .endpoint-actions{display:flex;gap:8px;margin-top:12px}
-    .response-panel{margin-top:12px;background:var(--gray-50);border:1px solid var(--border);
-      border-radius:8px;padding:12px;font-family:monospace;font-size:12px;
-      max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-all;
-      direction:ltr;text-align:left;display:none}
-    .response-panel.visible{display:block}
-    .response-panel.success{background:#f0fdf4;border-color:#bbf7d0}
-    .response-panel.error{background:#fef2f2;border-color:#fecaca}
-    .status-line{display:flex;gap:12px;font-size:12px;margin-bottom:8px;
-      padding-bottom:8px;border-bottom:1px solid var(--border)}
-    .status-code{font-weight:700}
+/* ---------- stats grid ---------- */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#fff;border-radius:16px;padding:13px 14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat .k{font-size:11px;color:var(--muted);font-weight:600}
+.stat .v{font-size:21px;font-weight:700;margin-top:3px;letter-spacing:-.5px}
+.stat .v small{font-size:11px;font-weight:600;color:var(--muted);margin-inline-start:3px}
+.stat .ico{position:absolute;top:11px;left:12px;color:var(--faint);opacity:.55}
+.stat.green .v{color:var(--green)} .stat.red .v{color:var(--red)}
+.stat.amber .v{color:var(--amber)} .stat.brand .v{color:var(--brand)}
+.rate-wrap{margin-top:12px;background:#fff;border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.rate-head{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--muted)}
+.rate-head b{color:var(--ink);font-size:14px}
+.track{height:8px;border-radius:5px;background:#EEF2F5;margin-top:9px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#12A48C,#0E7C6B)}
 
-    .toast{position:fixed;bottom:20px;left:20px;padding:12px 20px;border-radius:8px;
-      color:#fff;font-weight:500;z-index:1000;display:none}
-    .toast.show{display:block;animation:slideIn .3s}
-    .toast.success{background:var(--success)}
-    .toast.error{background:var(--danger)}
-    @keyframes slideIn{from{transform:translateX(-100%);opacity:0}to{transform:translateX(0);opacity:1}}
+/* ---------- quick actions ---------- */
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.quick button{
+  background:#fff;border:0;border-radius:16px;padding:14px 8px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11.5px;font-weight:600;cursor:pointer;
+}
+.quick button svg{color:var(--brand)}
+.quick button:active{transform:scale(.97)}
 
-    @media(max-width:768px){
-      .container{flex-direction:column}
-      .sidebar{width:100%;border-left:none;border-bottom:1px solid var(--border)}
-      .login-card{padding:24px}
-    }
-  </style>
+/* ---------- segmented / tabs ---------- */
+.seg{display:flex;background:#E9EEF2;border-radius:13px;padding:4px;gap:4px}
+.seg button{
+  flex:1;border:0;background:transparent;border-radius:10px;padding:9px 6px;font-size:12.5px;
+  font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;
+}
+.seg button.on{background:#fff;color:var(--brand);box-shadow:0 1px 4px rgba(16,24,40,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 4px}
+
+.chip{
+  border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;
+  padding:7px 13px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;flex:0 0 auto;
+}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* ---------- request cards ---------- */
+.req{
+  background:#fff;border-radius:16px;padding:13px 14px;box-shadow:var(--shadow);
+  display:flex;gap:11px;align-items:flex-start;cursor:pointer;margin-bottom:10px;
+}
+.req:active{transform:scale(.995)}
+.req-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto}
+.req-ico.leave{background:var(--blue-soft);color:var(--blue)}
+.req-ico.absence{background:var(--red-soft);color:var(--red)}
+.req-ico.permission{background:var(--amber-soft);color:var(--amber)}
+.req-main{flex:1;min-width:0}
+.req-title{font-size:13.5px;font-weight:700}
+.req-sub{font-size:11.5px;color:var(--muted);margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.req-sub .dot{width:3px;height:3px;border-radius:50%;background:var(--faint)}
+.status{
+  font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;flex:0 0 auto;
+}
+.status.pending{background:var(--amber-soft);color:var(--amber)}
+.status.approved{background:var(--green-soft);color:var(--green)}
+.status.rejected{background:var(--red-soft);color:var(--red)}
+.status.canceled{background:#EEF2F5;color:var(--muted)}
+
+/* ---------- fab ---------- */
+.fab{
+  position:fixed;bottom:88px;left:50%;transform:translateX(-50%);margin-left:-186px;
+  width:54px;height:54px;border-radius:18px;border:0;background:linear-gradient(135deg,#0E7C6B,#12A48C);
+  color:#fff;display:grid;place-items:center;box-shadow:0 12px 26px -10px rgba(14,124,107,.9);cursor:pointer;z-index:25;
+}
+@media(max-width:480px){.fab{left:auto;right:16px;transform:none;margin-left:0}}
+.fab:active{transform:scale(.95)}
+
+/* ---------- bottom nav ---------- */
+.nav{
+  position:fixed;bottom:0;left:0;right:0;max-width:460px;margin:0 auto;z-index:30;
+  background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(4,1fr);padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:12px;color:var(--faint);font-size:10.5px;font-weight:600;position:relative}
+.nav a.on{color:var(--brand)}
+.nav a.on svg{stroke-width:2.2}
+.nav .nav-badge{position:absolute;top:2px;right:calc(50% - 18px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--red);color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center}
+
+/* ---------- forms ---------- */
+.field{display:block;margin-bottom:13px}
+.field > span{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.field input,.field select,.field textarea{
+  width:100%;border:1.5px solid var(--line);background:#fff;border-radius:13px;
+  padding:13px 14px;font-size:14px;outline:none;transition:border-color .15s ease, box-shadow .15s ease;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand-2);box-shadow:0 0 0 4px rgba(18,164,140,.12)}
+.field textarea{min-height:92px;resize:vertical;line-height:1.6}
+.field .hint{font-size:11px;color:var(--faint);margin-top:5px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:var(--red);font-size:12px;font-weight:600;margin:-4px 0 10px;min-height:0}
+.err:empty{display:none}
+
+/* ---------- login ---------- */
+.login{min-height:100vh;background:linear-gradient(165deg,#0B6B5C 0%,#0E7C6B 42%,#0A5F52 100%);padding:0 0 28px;display:flex;flex-direction:column}
+.login-top{padding:34px 26px 22px;color:#fff;text-align:center;position:relative}
+.login-top::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.06);top:-110px;right:-70px}
+.brand-mark{width:58px;height:58px;margin:0 auto 10px;border-radius:20px;background:rgba(255,255,255,.14);display:grid;place-items:center;border:1px solid rgba(255,255,255,.22)}
+.login-top h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.3px}
+.login-top p{margin:6px 0 0;font-size:12.5px;color:rgba(255,255,255,.78)}
+.login-sheet{background:var(--bg);border-radius:26px 26px 0 0;margin:0 12px;padding:18px 18px 16px;box-shadow:0 -10px 40px rgba(0,0,0,.18);flex:1}
+.login-sheet h2{font-size:15px;margin:0 0 4px}
+.login-sheet .lead{font-size:12px;color:var(--muted);margin:0 0 18px}
+.demo-hint{background:#fff;border:1px dashed #CBD5E1;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:11.5px;color:var(--muted);line-height:1.7}
+.demo-hint b{color:var(--ink)}
+.mono{direction:ltr;display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#F1F5F9;padding:1px 6px;border-radius:6px}
+.otp{text-align:center;letter-spacing:14px;font-size:24px;font-weight:700;direction:ltr;padding-inline-start:14px}
+.foot-note{text-align:center;font-size:10.5px;color:var(--faint);margin-top:18px;line-height:1.7}
+
+/* ---------- notifications ---------- */
+.notif{display:flex;gap:11px;padding:13px 14px;background:#fff;border-radius:16px;box-shadow:var(--shadow);margin-bottom:10px;position:relative;cursor:pointer}
+.notif.unread{background:#F4FBF9;border:1px solid #CDEDE5}
+.notif-ico{width:36px;height:36px;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:0 0 auto}
+.notif-t{font-size:13px;font-weight:700}
+.notif-b{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.6}
+.notif-time{font-size:10.5px;color:var(--faint);margin-top:5px}
+.notif .unread-dot{width:8px;height:8px;border-radius:50%;background:var(--brand-2);position:absolute;top:14px;left:14px}
+
+/* ---------- report ---------- */
+.rep-head{display:grid;grid-template-columns:1.35fr .8fr .8fr .7fr .75fr;gap:4px;font-size:10px;color:var(--muted);font-weight:700;padding:0 8px 8px}
+.rep-row{display:grid;grid-template-columns:1.35fr .8fr .8fr .7fr .75fr;gap:4px;font-size:11px;padding:10px 8px;border-radius:10px;align-items:center}
+.rep-row:nth-child(odd){background:#F8FAFB}
+.rep-row .d{font-weight:600}
+.rep-row .t{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.rep-row .late{color:var(--amber);font-weight:700}
+.pill{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;display:inline-block;text-align:center}
+.pill.p{background:var(--green-soft);color:var(--green)}
+.pill.a{background:var(--red-soft);color:var(--red)}
+.pill.l{background:var(--blue-soft);color:var(--blue)}
+.pill.w{background:#EEF2F5;color:var(--muted)}
+.pill.g{background:var(--amber-soft);color:var(--amber)}
+.bal{margin-bottom:14px}
+.bal-head{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:6px}
+.bal-head span{color:var(--muted);font-weight:500}
+.bal .track{height:7px}
+.bal .track i{background:linear-gradient(90deg,#60A5FA,#1D4ED8)}
+
+/* ---------- profile ---------- */
+.prof-card{display:flex;align-items:center;gap:13px}
+.avatar{
+  width:60px;height:60px;border-radius:20px;background:linear-gradient(135deg,#0E7C6B,#12A48C);
+  color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;flex:0 0 auto;
+}
+.prof-name{font-size:16px;font-weight:700}
+.prof-role{font-size:12px;color:var(--muted);margin-top:2px}
+.rows{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:14px 15px;border-bottom:1px solid var(--line);cursor:default}
+.row:last-child{border-bottom:0}
+.row .ri{color:var(--brand);display:grid;place-items:center;width:24px}
+.row .rt{flex:1;font-size:13px;font-weight:600}
+.row .rv{font-size:12px;color:var(--muted);direction:ltr}
+.row.tap{cursor:pointer}
+.row.tap:active{background:#F8FAFB}
+.mode-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{
+  border:1.5px solid var(--line);background:#fff;border-radius:15px;padding:13px 12px;text-align:right;cursor:pointer;
+}
+.mode.on{border-color:var(--brand);background:var(--brand-soft)}
+.mode b{display:block;font-size:13px}
+.mode small{font-size:10.5px;color:var(--muted);display:block;margin-top:3px;line-height:1.5}
+.mode .dotl{width:9px;height:9px;border-radius:50%;background:#CBD5E1;display:inline-block;margin-inline-end:6px}
+.mode.on .dotl{background:var(--brand-2)}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;bottom:104px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#0E1B2A;color:#fff;padding:11px 18px;border-radius:12px;font-size:12.5px;font-weight:600;
+  opacity:0;pointer-events:none;transition:all .25s ease;z-index:60;max-width:90%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.28);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- debug ---------- */
+.dbg-fab{
+  position:fixed;bottom:96px;right:14px;width:42px;height:42px;border-radius:14px;border:0;z-index:26;
+  background:#0E1B2A;color:#fff;display:grid;place-items:center;box-shadow:0 10px 22px -8px rgba(0,0,0,.6);cursor:pointer;
+}
+.dbg{background:#0B1220;border-radius:16px;padding:0;overflow:hidden;box-shadow:var(--shadow);margin-bottom:12px}
+.dbg-h{display:flex;align-items:center;gap:8px;padding:11px 13px;color:#E2E8F0;font-size:12px;font-weight:700;background:#111C2E;cursor:pointer}
+.dbg-b{padding:11px 13px;border-top:1px solid #1E293B}
+.dbg-item{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:#CBD5E1;border-bottom:1px dashed #1E293B;padding:9px 0;line-height:1.65;word-break:break-word;cursor:pointer}
+.dbg-item:last-child{border-bottom:0}
+.dbg-item .m{color:#7DD3FC;font-weight:700}
+.dbg-item .s2{color:#86EFAC}
+.dbg-item .s4{color:#FCA5A5}
+.dbg-item .s5{color:#FCA5A5}
+.dbg-item .t{color:#94A3B8}
+.dbg-item pre{margin:5px 0 0;white-space:pre-wrap;word-break:break-word;direction:ltr;unicode-bidi:isolate;text-align:left;color:#E2E8F0;font-size:10px;line-height:1.6;max-height:260px;overflow:auto}
+.dbg-empty{color:#64748B;font-size:11.5px;padding:6px 0}
+.banner{
+  display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 13px;font-size:12px;line-height:1.6;margin-bottom:12px;
+}
+.banner.warn{background:var(--amber-soft);color:#7C2D12}
+.banner.info{background:var(--blue-soft);color:#1E3A8A}
+.banner.err{background:var(--red-soft);color:#7A271A}
+.banner b{display:block;margin-bottom:2px}
+.live-chip{
+  display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);
+}
+.live-chip i{width:6px;height:6px;border-radius:50%;background:#4ADE80;display:inline-block}
+.empty{text-align:center;padding:36px 20px;color:var(--muted)}
+.empty svg{opacity:.35;margin-bottom:10px}
+.empty b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:4px}
+.empty p{font-size:12px;margin:0;line-height:1.7}
+.skeleton{background:linear-gradient(90deg,#EEF2F5 25%,#F6F8FA 50%,#EEF2F5 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:12px;height:64px;margin-bottom:10px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.detail-hero{background:linear-gradient(150deg,#0B6B5C,#12A48C);color:#fff;padding:20px 16px 26px;border-radius:0 0 26px 26px}
+.detail-hero .t{font-size:19px;font-weight:700}
+.detail-hero .s{font-size:12px;color:rgba(255,255,255,.82);margin-top:5px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:600;text-align:left}
+.timeline{margin-top:4px}
+.tl{display:flex;gap:11px;position:relative;padding-bottom:16px}
+.tl:last-child{padding-bottom:0}
+.tl::before{content:"";position:absolute;right:9px;top:20px;bottom:0;width:2px;background:var(--line)}
+.tl:last-child::before{display:none}
+.tl-dot{width:20px;height:20px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:0 0 auto;z-index:1}
+.tl-dot.gray{background:#EEF2F5;color:var(--faint)}
+.tl-t{font-size:12.5px;font-weight:700}
+.tl-s{font-size:11px;color:var(--muted);margin-top:2px}
+.type-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.type{
+  border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 6px;text-align:center;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
+}
+.type.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+.type svg{color:var(--muted)}
+.type.on svg{color:var(--brand)}
+@media (max-width:400px){
+  .stat .v{font-size:19px}
+  .shift-time{font-size:20px}
+}
+</style>
 </head>
 <body>
+<div id="app"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ============================================================
+   دوامي — تطبيق حضور وطلبات (نسخة تعليمية)
+   ملف واحد، بدون أي مكتبات خارجية.
+   وضعان: تجريبي (بيانات وهمية محلية) / السيرفر الحقيقي (fetch مباشر)
+   ============================================================ */
 
-<!-- ===== Login Screen ===== -->
-<div id="loginScreen" class="login-screen">
-  <div class="login-card">
-    <h1>FLS HR</h1>
-    <p>API Endpoints Tester</p>
-    <div class="tabs">
-      <button class="tab active" data-tab="email">Email</button>
-      <button class="tab" data-tab="phone">Phone OTP</button>
-      <button class="tab" data-tab="skip">Skip</button>
-    </div>
-    <div id="tab-email">
-      <div class="form-group">
-        <label>Email</label>
-        <input type="email" id="loginEmail" placeholder="you@example.com">
-      </div>
-      <div class="form-group">
-        <label>Password</label>
-        <input type="password" id="loginPassword" placeholder="••••••••">
-      </div>
-      <button class="btn btn-primary" id="emailLoginBtn">Sign In</button>
-    </div>
-    <div id="tab-phone" class="hidden">
-      <div class="form-group">
-        <label>Phone (with country code)</label>
-        <input type="tel" id="loginPhone" placeholder="+201234567890">
-      </div>
-      <div id="recaptcha-container"></div>
-      <div class="form-group hidden" id="otpGroup">
-        <label>OTP Code</label>
-        <input type="text" id="otpCode" placeholder="123456">
-      </div>
-      <button class="btn btn-primary" id="sendOtpBtn">Send OTP</button>
-      <button class="btn btn-success hidden" id="verifyOtpBtn" style="width:100%;margin-top:8px;">Verify OTP</button>
-    </div>
-    <div id="tab-skip" class="hidden">
-      <p style="text-align:center;color:#666;margin-bottom:20px;">
-        Continue without Firebase auth — you can still test all endpoints.
-      </p>
-      <button class="btn btn-primary" id="skipBtn">Continue as Guest</button>
-    </div>
-    <div id="loginError" class="error-msg"></div>
-  </div>
-</div>
+var LS_KEY = 'dawami.v2';
+var BASE_DEFAULT = 'https://flsapi.eliteerp.easygo.systems';
 
-<!-- ===== Main App ===== -->
-<div id="mainApp" class="hidden">
-  <header class="header">
-    <div class="logo">FLS HR <span>API Tester</span></div>
-    <div class="user-info">
-      <span id="userEmail"></span>
-      <button class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
-    </div>
-  </header>
-  <div class="container">
-    <aside class="sidebar">
-      <h3>Configuration</h3>
-      <label>Base URL</label>
-      <input id="baseUrl" placeholder="https://your-api.com">
-      <label>Bearer Token</label>
-      <textarea id="authToken" placeholder="Paste token from Login endpoint..."></textarea>
-      <div style="display:flex;gap:6px;">
-        <button class="btn btn-secondary btn-sm" id="saveConfigBtn" style="flex:1;">Save</button>
-        <button class="btn btn-secondary btn-sm" id="clearConfigBtn" style="flex:1;">Clear</button>
-      </div>
-      <h3>Categories</h3>
-      <nav class="categories-nav" id="categoriesNav"></nav>
-    </aside>
-    <main class="main-content">
-      <div id="endpointsContainer"></div>
-    </main>
-  </div>
-</div>
+/* ---------------- helpers ---------------- */
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function pad(n) { return String(n).padStart(2, '0'); }
+function isoOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function todayISO() { return isoOf(new Date()); }
+function parseISO(s) { var p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function addDays(s, n) { var d = parseISO(s); d.setDate(d.getDate() + n); return isoOf(d); }
+function daysBetween(a, b) { return Math.round((parseISO(b) - parseISO(a)) / 86400000); }
+function minToTime(m) { m = ((m % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+function timeToMin(t) { if (!t) return null; var p = String(t).split(':'); return (+p[0]) * 60 + (+p[1] || 0); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function uid(p) { return (p || 'id') + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
-<div id="toast" class="toast"></div>
+var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+var AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+function fmtShort(s) { if (!s) return '—'; var d = parseISO(s); return d.getDate() + ' ' + AR_MONTHS[d.getMonth()]; }
+function fmtFull(s) { if (!s) return '—'; var d = parseISO(s); return AR_DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + AR_MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
+function fmtDay(s) { return s ? AR_DAYS[parseISO(s).getDay()] : ''; }
+function nowHM() { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function greeting() { var h = new Date().getHours(); return h < 12 ? 'صباح الخير' : 'مساء الخير'; }
+function isWeekend(iso) { var g = parseISO(iso).getDay(); return g === 5 || g === 6; }
+function rangeDates(a, b) {
+  var out = [], d = a, guard = 0;
+  while (d <= b && guard < 400) { out.push(d); d = addDays(d, 1); guard++; }
+  return out;
+}
 
-<script type="module">
-// ============ Firebase ============
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import {
-  getAuth, signInWithEmailAndPassword, signInWithPhoneNumber,
-  RecaptchaVerifier, onAuthStateChanged, signOut
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyBVbWPUYhEH6IbYUEAp7PYOnCKGcmdVLHI",
-  authDomain: "fls-hr.firebaseapp.com",
-  projectId: "fls-hr",
-  storageBucket: "fls-hr.firebasestorage.app",
-  messagingSenderId: "986495272072",
-  appId: "1:986495272072:android:ebc2cb8b5c3dc5f2a04b3d"
+/* ---------------- icons ---------------- */
+var ICONS = {
+  home: '<path d="M3 10.4 12 3l9 7.4"/><path d="M5.5 9.2V21h13V9.2"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>',
+  bell: '<path d="M18 8.5a6 6 0 1 0-12 0c0 6.5-2.5 7.5-2.5 7.5h17S18 15 18 8.5"/><path d="M13.7 20.5a2 2 0 0 1-3.4 0"/>',
+  user: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.9-3.6 3.9-5.5 7.5-5.5s6.6 1.9 7.5 5.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  check: '<path d="M4.5 12.5l4.5 4.5L19.5 6.5"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  pin: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>',
+  logout: '<path d="M15 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H15"/><path d="M10.5 12h9M16.5 8.5l3.5 3.5-3.5 3.5"/>',
+  refresh: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/>',
+  doc: '<path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5M8.5 13h7M8.5 16.5h4.5"/>',
+  briefcase: '<rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5M3 12.5h18"/>',
+  shield: '<path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  back: '<path d="M4 12h16M14 6l6 6-6 6"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16.5 6.5l2 2M14 9l2 2"/>',
+  phone: '<path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5z"/>',
+  mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/>',
+  id: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.5-1.6 1.6-2.4 3-2.4s2.5.8 3 2.4M14 10h4M14 13.5h3"/>',
+  building: '<rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>',
+  bug: '<rect x="7" y="7" width="10" height="12" rx="5"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7M3 11h4M17 11h4M3.5 17h3.5M17 17h3.5M12 12v5"/>',
+  wifi: '<path d="M4 9.5a13 13 0 0 1 16 0M7 13a8.5 8.5 0 0 1 10 0M10 16.5a4 4 0 0 1 4 0"/><circle cx="12" cy="20" r=".9" fill="currentColor"/>',
+  alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5v.5"/>',
+  filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+  server: '<rect x="3.5" y="4" width="17" height="7" rx="2"/><rect x="3.5" y="13" width="17" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>'
 };
-
-let auth = null;
-try {
-  const fbApp = initializeApp(firebaseConfig);
-  auth = getAuth(fbApp);
-} catch (e) {
-  console.warn("Firebase init error:", e);
+function icon(n, s, w) {
+  return '<svg viewBox="0 0 24 24" width="' + (s || 22) + '" height="' + (s || 22) + '" fill="none" stroke="currentColor" stroke-width="' + (w || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
+}
+function logoSVG(s) {
+  return '<svg viewBox="0 0 48 48" width="' + s + '" height="' + s + '" fill="none" aria-hidden="true">' +
+    '<circle cx="24" cy="24" r="15.5" stroke="#fff" stroke-width="2.6" opacity=".95"/>' +
+    '<path d="M24 15.5V24l6 3.6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M15 27.5c1.6 4.6 6 7.6 11 6.6" stroke="#FDE68A" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>' +
+    '<circle cx="24" cy="24" r="2.1" fill="#fff"/></svg>';
 }
 
-// ============ Endpoints Data ============
-const endpointsData = {
-  auth: {
-    title: "تسجيل الدخول", icon: "🔐",
-    endpoints: [
-      { name: "Login", path: "/Login", method: "POST",
-        body: '{\n  "username": "",\n  "password": ""\n}' },
-      { name: "Logout", path: "/Logout", method: "POST" },
-      { name: "ChangePassword", path: "/ChangePassword", method: "POST",
-        body: '{\n  "oldPassword": "",\n  "newPassword": ""\n}' },
-      { name: "ChangePasswordWithOTP", path: "/ChangePasswordWithOTP", method: "POST",
-        body: '{\n  "phone": "",\n  "otp": "",\n  "newPassword": ""\n}' },
-      { name: "ForgetPassword", path: "/ForgetPassword", method: "POST",
-        body: '{\n  "phone": ""\n}' },
-      { name: "SetFirstPassword", path: "/SetFirstPassword", method: "POST",
-        body: '{\n  "password": ""\n}' },
-      { name: "UpdateToken", path: "/UpdateToken", method: "POST",
-        body: '{\n  "token": ""\n}' },
-      { name: "ChangeIMEIRequest", path: "/ChangeIMEIRequest", method: "POST",
-        body: '{\n  "imei": ""\n}' }
-    ]
-  },
-  attendance: {
-    title: "الحضور والانصراف", icon: "🕐",
-    endpoints: [
-      { name: "emp_attend", path: "/emp_attend", method: "POST" },
-      { name: "emp_dismiss", path: "/emp_dismiss", method: "POST" },
-      { name: "emp_start_permission", path: "/emp_start_permission", method: "POST",
-        body: '{\n  "reason": ""\n}' },
-      { name: "emp_end_permission", path: "/emp_end_permission", method: "POST" },
-      { name: "GetEmpAccountInfo", path: "/GetEmpAccountInfo", method: "GET" },
-      { name: "EmpAccountMonthSummary", path: "/EmpAccountMonthSummary", method: "GET" },
-      { name: "CurrentMonthAttend", path: "/CurrentMonthAttend", method: "GET" },
-      { name: "Emp_Assigned_Shifts", path: "/Emp_Assigned_Shifts", method: "GET" },
-      { name: "EmpShift_inDate", path: "/EmpShift_inDate", method: "POST",
-        body: '{\n  "date": ""\n}' },
-      { name: "FixedAttendanceReport", path: "/FixedAttendanceReport", method: "POST",
-        body: '{\n  "fromDate": "",\n  "toDate": ""\n}' },
-      { name: "FlexAttendanceReport", path: "/FlexAttendanceReport", method: "POST",
-        body: '{\n  "fromDate": "",\n  "toDate": ""\n}' },
-      { name: "All_Buttons_Home", path: "/All_Buttons_Home", method: "GET" }
-    ]
-  },
-  requests: {
-    title: "الطلبات", icon: "📋",
-    endpoints: [
-      { name: "requestAbsence", path: "/requestAbsence", method: "POST",
-        body: '{\n  "date": "",\n  "reason": ""\n}' },
-      { name: "requestLeave", path: "/requestLeave", method: "POST",
-        body: '{\n  "fromDate": "",\n  "toDate": "",\n  "type": ""\n}' },
-      { name: "requestPermission", path: "/requestPermission", method: "POST",
-        body: '{\n  "date": "",\n  "fromTime": "",\n  "toTime": "",\n  "reason": ""\n}' },
-      { name: "AddShift", path: "/AddShift", method: "POST",
-        body: '{\n  "date": "",\n  "shiftId": ""\n}' },
-      { name: "AddHours", path: "/AddHours", method: "POST",
-        body: '{\n  "date": "",\n  "hours": 0,\n  "reason": ""\n}' },
-      { name: "UpdateAttend", path: "/UpdateAttend", method: "POST",
-        body: '{\n  "date": "",\n  "time": ""\n}' },
-      { name: "UpdateDismiss", path: "/UpdateDismiss", method: "POST",
-        body: '{\n  "date": "",\n  "time": ""\n}' },
-      { name: "UpdateHours", path: "/UpdateHours", method: "POST",
-        body: '{\n  "id": "",\n  "hours": 0\n}' },
-      { name: "ForgetDismiss", path: "/ForgetDismiss", method: "POST",
-        body: '{\n  "date": ""\n}' },
-      { name: "MyFixedRequests", path: "/MyFixedRequests", method: "GET" },
-      { name: "MyFlexbleRequests", path: "/MyFlexbleRequests", method: "GET" },
-      { name: "RequestsDetails", path: "/RequestsDetails", method: "POST",
-        body: '{\n  "requestId": ""\n}' },
-      { name: "RequestsStatusFilter", path: "/RequestsStatusFilter", method: "POST",
-        body: '{\n  "status": ""\n}' },
-      { name: "FixedRequestsTypesFilter", path: "/FixedRequestsTypesFilter", method: "GET" },
-      { name: "FlexbleRequestsTypesFilter", path: "/FlexbleRequestsTypesFilter", method: "GET" },
-      { name: "FixedShiftByDate", path: "/FixedShiftByDate", method: "POST",
-        body: '{\n  "date": ""\n}' },
-      { name: "FlexShiftByDate", path: "/FlexShiftByDate", method: "POST",
-        body: '{\n  "date": ""\n}' },
-      { name: "AllLeaves", path: "/AllLeaves", method: "GET" },
-      { name: "EmpAllLeavesBalance", path: "/EmpAllLeavesBalance", method: "GET" },
-      { name: "EmpTodayPermissionsLog", path: "/EmpTodayPermissionsLog", method: "GET" }
-    ]
-  },
-  notifications: {
-    title: "الإشعارات", icon: "🔔",
-    endpoints: [
-      { name: "FixedNotifications", path: "/FixedNotifications", method: "GET" },
-      { name: "FlexbleNotifications", path: "/FlexbleNotifications", method: "GET" },
-      { name: "NotificationsCount", path: "/NotificationsCount", method: "GET" },
-      { name: "NotificationsStatus", path: "/NotificationsStatus", method: "POST",
-        body: '{\n  "status": ""\n}' },
-      { name: "NotificationsFixedRequestTypes", path: "/NotificationsFixedRequestTypes", method: "GET" },
-      { name: "NotificationsFlexableRequestTypes", path: "/NotificationsFlexableRequestTypes", method: "GET" },
-      { name: "MarkNotificationAsRead", path: "/MarkNotificationAsRead", method: "POST",
-        body: '{\n  "notificationId": ""\n}' }
-    ]
-  }
-};
+/* ---------------- state ---------------- */
+/* لا تُحفظ أي بيانات من السيرفر محليًا: فقط الجلسة والتوكن وسجل التصحيح. */
+var S = loadState();
 
-// ============ State ============
-let activeCategory = "auth";
-let isGuest = false;
-
-// ============ Helpers ============
-const $ = id => document.getElementById(id);
-function showToast(msg, type = "success") {
-  const t = $("toast");
-  t.textContent = msg;
-  t.className = "toast show " + type;
-  setTimeout(() => t.classList.remove("show"), 3000);
-}
-function showLoginError(msg) {
-  const e = $("loginError");
-  e.textContent = msg; e.style.display = "block";
-}
-function showApp(label) {
-  $("loginScreen").style.display = "none";
-  $("mainApp").classList.remove("hidden");
-  $("userEmail").textContent = label || "";
-  renderCategories();
-  renderEndpoints(activeCategory);
-}
-function showLogin() {
-  $("loginScreen").style.display = "flex";
-  $("mainApp").classList.add("hidden");
-}
-function escapeHtml(s) {
-  const d = document.createElement("div");
-  d.textContent = s; return d.innerHTML;
-}
-
-// ============ Login Tabs ============
-document.querySelectorAll(".tab").forEach(tab => {
-  tab.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    tab.classList.add("active");
-    ["email","phone","skip"].forEach(t =>
-      $("tab-" + t).classList.add("hidden"));
-    $("tab-" + tab.dataset.tab).classList.remove("hidden");
-    $("loginError").style.display = "none";
-  });
-});
-
-$("emailLoginBtn").addEventListener("click", async () => {
-  const email = $("loginEmail").value.trim();
-  const password = $("loginPassword").value;
-  if (!email || !password) return showLoginError("Please enter email and password");
-  if (!auth) return showLoginError("Firebase auth not available. Use Skip option.");
-  const btn = $("emailLoginBtn");
-  btn.disabled = true; btn.textContent = "Signing in...";
-  try { await signInWithEmailAndPassword(auth, email, password); }
-  catch (e) { showLoginError(e.message); }
-  finally { btn.disabled = false; btn.textContent = "Sign In"; }
-});
-
-let confirmationResult = null;
-let recaptchaVerifier = null;
-
-$("sendOtpBtn").addEventListener("click", async () => {
-  const phone = $("loginPhone").value.trim();
-  if (!phone) return showLoginError("Please enter phone number");
-  if (!auth) return showLoginError("Firebase auth not available. Use Skip option.");
+function loadState() {
+  var st = null;
   try {
-    if (!recaptchaVerifier) {
-      recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "normal" });
+    var raw = localStorage.getItem(LS_KEY);
+    if (raw) st = JSON.parse(raw);
+  } catch (e) { }
+  if (!st || st.v !== 3) st = freshState();
+  st.mode = 'live';
+  st.live = { data: {}, err: {}, loading: {} };
+  if (!st.ui) st.ui = {};
+  var d = {
+    tab: 'all', range: 'month', reqType: 'leave',
+    repPreset: 'month', repFrom: '', repTo: '',
+    notif: 'all', dbgOpen: {}, rawOpen: {}
+  };
+  Object.keys(d).forEach(function (k) { if (st.ui[k] === undefined) st.ui[k] = d[k]; });
+  return st;
+}
+function freshState() {
+  return {
+    v: 3,
+    mode: 'live',
+    baseUrl: BASE_DEFAULT,
+    deviceId: genDeviceId(),
+    session: null,
+    debug: [],
+    ui: {
+      tab: 'all', range: 'month', reqType: 'leave',
+      repPreset: 'month', repFrom: '', repTo: '',
+      notif: 'all', dbgOpen: {}, rawOpen: {}
     }
-    confirmationResult = await signInWithPhoneNumber(auth, phone, recaptchaVerifier);
-    $("otpGroup").classList.remove("hidden");
-    $("verifyOtpBtn").classList.remove("hidden");
-    $("sendOtpBtn").textContent = "Resend OTP";
-    showToast("OTP sent successfully");
-  } catch (e) { showLoginError(e.message); }
-});
-
-$("verifyOtpBtn").addEventListener("click", async () => {
-  const code = $("otpCode").value.trim();
-  if (!code || !confirmationResult) return showLoginError("Enter OTP code");
-  try { await confirmationResult.confirm(code); }
-  catch (e) { showLoginError(e.message); }
-});
-
-$("skipBtn").addEventListener("click", () => { isGuest = true; showApp("Guest Mode"); });
-
-$("logoutBtn").addEventListener("click", async () => {
-  if (auth && !isGuest) { try { await signOut(auth); } catch(e) {} }
-  else { isGuest = false; showLogin(); }
-});
-
-if (auth) {
-  onAuthStateChanged(auth, user => {
-    if (user) showApp(user.email || user.phoneNumber || "User");
-    else if (!isGuest) showLogin();
-  });
+  };
 }
-
-// ============ Categories ============
-function renderCategories() {
-  const nav = $("categoriesNav");
-  nav.innerHTML = "";
-  Object.entries(endpointsData).forEach(([key, cat]) => {
-    const btn = document.createElement("button");
-    btn.className = "category-btn" + (key === activeCategory ? " active" : "");
-    btn.innerHTML = `<span>${cat.icon}</span><span>${cat.title}</span><span class="count">${cat.endpoints.length}</span>`;
-    btn.addEventListener("click", () => {
-      activeCategory = key;
-      renderCategories();
-      renderEndpoints(key);
-    });
-    nav.appendChild(btn);
-  });
-}
-
-// ============ Endpoints ============
-function renderEndpoints(categoryKey) {
-  const container = $("endpointsContainer");
-  const cat = endpointsData[categoryKey];
-  container.innerHTML = `<h2 class="section-title">${cat.icon} ${cat.title}</h2>`;
-
-  cat.endpoints.forEach(ep => {
-    const card = document.createElement("div");
-    card.className = "endpoint-card";
-    card.innerHTML = `
-      <div class="endpoint-header">
-        <span class="method-badge method-${ep.method}">${ep.method}</span>
-        <span class="endpoint-name">${ep.name}</span>
-        <span class="endpoint-path">${ep.path}</span>
-        <svg class="expand-icon" width="16" height="16" viewBox="0 0 24 24"
-          fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M6 9l6 6 6-6"/>
-        </svg>
-      </div>
-      <div class="endpoint-body">
-        <label>Request Body (JSON)</label>
-        <textarea class="body-input" ${ep.method === "GET"
-          ? "disabled placeholder='GET request has no body'"
-          : ""}>${ep.body || ""}</textarea>
-        <div class="endpoint-actions">
-          <button class="btn btn-primary btn-sm send-btn">Send Request</button>
-          <button class="btn btn-secondary btn-sm copy-btn">Copy cURL</button>
-        </div>
-        <div class="response-panel"></div>
-      </div>`;
-
-    card.querySelector(".endpoint-header")
-      .addEventListener("click", () => card.classList.toggle("expanded"));
-
-    const bodyInput = card.querySelector(".body-input");
-    const panel = card.querySelector(".response-panel");
-    const sendBtn = card.querySelector(".send-btn");
-    const copyBtn = card.querySelector(".copy-btn");
-
-    sendBtn.addEventListener("click", async e => {
-      e.stopPropagation();
-      await sendRequest(ep, bodyInput, panel, sendBtn);
-    });
-    copyBtn.addEventListener("click", e => {
-      e.stopPropagation();
-      copyCurl(ep, bodyInput);
-    });
-
-    container.appendChild(card);
-  });
-}
-
-async function sendRequest(ep, bodyInput, panel, sendBtn) {
-  const baseUrl = $("baseUrl").value.trim().replace(/\/$/, "");
-  const token = $("authToken").value.trim();
-  if (!baseUrl) return showToast("Please set Base URL in sidebar", "error");
-
-  const url = baseUrl + ep.path;
-  const headers = { "Content-Type": "application/json" };
-  if (token) headers["Authorization"] = "Bearer " + token;
-
-  const opts = { method: ep.method, headers };
-  if (ep.method === "POST" && bodyInput.value.trim()) {
-    try { JSON.parse(bodyInput.value); opts.body = bodyInput.value; }
-    catch { return showToast("Invalid JSON body", "error"); }
-  }
-
-  sendBtn.disabled = true; sendBtn.textContent = "Sending...";
-  panel.className = "response-panel visible";
-  panel.textContent = "Loading...";
-
-  const t0 = performance.now();
+function persist(s) {
+  s = s || S;
   try {
-    const res = await fetch(url, opts);
-    const elapsed = Math.round(performance.now() - t0);
-    const text = await res.text();
-    let pretty = text;
-    try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch {}
-    panel.className = "response-panel visible " + (res.ok ? "success" : "error");
-    panel.innerHTML = `<div class="status-line">
-        <span class="status-code">${res.status} ${res.statusText}</span>
-        <span>${elapsed}ms</span>
-      </div>${escapeHtml(pretty)}`;
-  } catch (err) {
-    panel.className = "response-panel visible error";
-    panel.innerHTML = `<div class="status-line"><span class="status-code">Error</span></div>` +
-      escapeHtml(err.message + "\n\nNote: If CORS error, the API must allow this origin.");
-  } finally {
-    sendBtn.disabled = false; sendBtn.textContent = "Send Request";
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      v: 3, baseUrl: s.baseUrl, deviceId: s.deviceId, session: s.session, debug: s.debug, ui: s.ui
+    }));
+  } catch (e) { }
+}
+function save() { persist(S); }
+function genDeviceId() {
+  var s = '35';
+  for (var i = 0; i < 13; i++) s += Math.floor(Math.random() * 10);
+  return s;
+}
+
+/* ---------------- view model ---------------- */
+/* كل شيء من ردود السيرفر. لا بيانات بديلة ولا نسخ محلية. */
+function view() {
+  var L = S.live.data || {};
+  var sess = S.session || {};
+  return {
+    source: 'live',
+    user: L.user || {
+      name: sess.empName || '', identity: sess.identity || '',
+      empId: sess.empId || '', dep: '', title: '', sysType: '', phone: '', email: '', hire: ''
+    },
+    shift: L.shift || null,
+    attendance: L.attendance || { date: todayISO(), attend: null, dismiss: null, inside: true },
+    summary: L.summary || null,
+    requests: L.requests || [],
+    notifications: L.notifications || [],
+    leaves: L.leaves || [],
+    report: L.report || null,
+    perms: L.perms || [],
+    shiftList: L.shiftList || []
+  };
+}
+function unreadCount() {
+  if (S.live.data.notifications) {
+    return S.live.data.notifications.filter(function (n) { return !n.seen; }).length;
+  }
+  return S.live.data.unread || 0;
+}
+
+
+/* ============================================================
+   طبقة الـ API — الاتصال بالسيرفر الحقيقي
+   الحقول مأخوذة من تقرير الهندسة العكسية (قسم 4).
+   كل استدعاء يُسجَّل في لوحة التصحيح (raw request / raw response).
+   ============================================================ */
+
+var API_TIMEOUT = 20000;
+
+function ApiError(msg, entry, json) {
+  this.name = 'ApiError';
+  this.message = msg;
+  this.entry = entry || null;
+  this.json = json || null;
+}
+ApiError.prototype = Object.create(Error.prototype);
+
+function apiBase() { return String(S.baseUrl || BASE_DEFAULT).replace(/\/+$/, ''); }
+
+function apiHeaders(auth) {
+  var h = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Lang': 'ar' };
+  if (auth && S.session && S.session.token) h['Authorization'] = 'Bearer ' + S.session.token;
+  return h;
+}
+
+function pushDebug(e) {
+  S.debug.unshift(e);
+  if (S.debug.length > 30) S.debug.length = 30;
+  save();
+}
+
+async function apiCall(method, path, body, opts) {
+  opts = opts || {};
+  var url = apiBase() + path;
+  body = body || {};
+  if (method === 'GET') {
+    var q = [];
+    Object.keys(body).forEach(function (k) {
+      var v = body[k];
+      if (v !== undefined && v !== null && v !== '') q.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
+    });
+    if (q.length) url += '?' + q.join('&');
+  }
+  var entry = {
+    ts: new Date().toISOString(),
+    method: method,
+    url: url,
+    req: method === 'GET' ? null : body,
+    status: null,
+    res: null,
+    ms: 0,
+    err: null
+  };
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, API_TIMEOUT) : null;
+  try {
+    var res = await fetch(url, {
+      method: method,
+      headers: apiHeaders(opts.auth !== false),
+      body: method === 'GET' ? undefined : JSON.stringify(body),
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if (timer) clearTimeout(timer);
+    var text = await res.text();
+    entry.status = res.status;
+    entry.res = text.length > 6000 ? text.slice(0, 6000) + ' …(truncated)' : text;
+    entry.ms = Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0);
+    var json = null;
+    try { json = JSON.parse(text); } catch (e) { }
+    pushDebug(entry);
+    if (!res.ok) throw new ApiError('HTTP ' + res.status, entry, json);
+    return { json: json, text: text, status: res.status, entry: entry };
+  } catch (e) {
+    if (timer) clearTimeout(timer);
+    if (!entry.status && !entry.err) {
+      entry.err = (e && e.name === 'AbortError') ? 'انتهت مهلة الطلب (' + (API_TIMEOUT / 1000) + 'ث)' : ((e && e.message) || String(e));
+      entry.ms = Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0);
+      pushDebug(entry);
+    }
+    throw e;
   }
 }
 
-function copyCurl(ep, bodyInput) {
-  const baseUrl = $("baseUrl").value.trim().replace(/\/$/, "") || "https://your-api.com";
-  const token = $("authToken").value.trim();
-  let c = `curl -X ${ep.method} "${baseUrl}${ep.path}" \\\n  -H "Content-Type: application/json"`;
-  if (token) c += ` \\\n  -H "Authorization: Bearer ${token}"`;
-  if (ep.method === "POST" && bodyInput.value.trim())
-    c += ` \\\n  -d '${bodyInput.value.replace(/'/g, "'\\''")}'`;
-  navigator.clipboard.writeText(c).then(
-    () => showToast("cURL copied"),
-    () => showToast("Copy failed", "error")
-  );
+/* ---------------- سجل الـ endpoints الكامل (47) ---------------- */
+var ENDPOINTS = {
+  login: { m: 'POST', p: '/api/Login/Login', auth: false },
+  logout: { m: 'POST', p: '/api/Login/Logout' },
+  changePassword: { m: 'POST', p: '/api/Login/ChangePassword' },
+  changePasswordWithOTP: { m: 'POST', p: '/api/Login/ChangePasswordWithOTP', auth: false },
+  forgetPassword: { m: 'POST', p: '/api/Login/ForgetPassword', auth: false },
+  setFirstPassword: { m: 'POST', p: '/api/Login/SetFirstPassword', auth: false },
+  updateToken: { m: 'POST', p: '/api/Login/UpdateToken' },
+  changeIMEI: { m: 'POST', p: '/api/Login/ChangeIMEIRequest', auth: false },
+  accountInfo: { m: 'GET', p: '/api/HR_attend/GetEmpAccountInfo' },
+  homeButtons: { m: 'GET', p: '/api/HR_attend/All_Buttons_Home' },
+  currentMonthAttend: { m: 'GET', p: '/api/HR_attend/CurrentMonthAttend' },
+  monthSummary: { m: 'GET', p: '/api/HR_attend/EmpAccountMonthSummary' },
+  assignedShifts: { m: 'GET', p: '/api/HR_attend/Emp_Assigned_Shifts' },
+  shiftInDate: { m: 'GET', p: '/api/HR_attend/EmpShift_inDate' },
+  fixedReport: { m: 'GET', p: '/api/HR_attend/FixedAttendanceReport' },
+  flexReport: { m: 'GET', p: '/api/HR_attend/FlexAttendanceReport' },
+  attend: { m: 'POST', p: '/api/HR_attend/emp_attend' },
+  dismiss: { m: 'POST', p: '/api/HR_attend/emp_dismiss' },
+  startPermission: { m: 'POST', p: '/api/HR_attend/emp_start_permission' },
+  endPermission: { m: 'POST', p: '/api/HR_attend/emp_end_permission' },
+  requestAbsence: { m: 'POST', p: '/api/AttendRequest/requestAbsence' },
+  requestLeave: { m: 'POST', p: '/api/AttendRequest/requestLeave' },
+  requestPermission: { m: 'POST', p: '/api/AttendRequest/requestPermission' },
+  addShift: { m: 'POST', p: '/api/AttendRequest/AddShift' },
+  addHours: { m: 'POST', p: '/api/AttendRequest/AddHours' },
+  updateAttend: { m: 'POST', p: '/api/AttendRequest/UpdateAttend' },
+  updateDismiss: { m: 'POST', p: '/api/AttendRequest/UpdateDismiss' },
+  updateHours: { m: 'POST', p: '/api/AttendRequest/UpdateHours' },
+  forgetDismiss: { m: 'POST', p: '/api/AttendRequest/ForgetDismiss' },
+  myFixedRequests: { m: 'GET', p: '/api/AttendRequest/MyFixedRequests' },
+  myFlexRequests: { m: 'GET', p: '/api/AttendRequest/MyFlexbleRequests' },
+  requestDetails: { m: 'GET', p: '/api/AttendRequest/RequestsDetails' },
+  requestsStatusFilter: { m: 'GET', p: '/api/AttendRequest/RequestsStatusFilter' },
+  fixedTypesFilter: { m: 'GET', p: '/api/AttendRequest/FixedRequestsTypesFilter' },
+  flexTypesFilter: { m: 'GET', p: '/api/AttendRequest/FlexbleRequestsTypesFilter' },
+  fixedShiftByDate: { m: 'GET', p: '/api/AttendRequest/FixedShiftByDate' },
+  flexShiftByDate: { m: 'GET', p: '/api/AttendRequest/FlexShiftByDate' },
+  allLeaves: { m: 'GET', p: '/api/AttendRequest/AllLeaves' },
+  leavesBalance: { m: 'GET', p: '/api/AttendRequest/EmpAllLeavesBalance' },
+  todayPermissions: { m: 'GET', p: '/api/AttendRequest/EmpTodayPermissionsLog' },
+  fixedNotifications: { m: 'GET', p: '/api/Notifications/FixedNotifications' },
+  flexNotifications: { m: 'GET', p: '/api/Notifications/FlexbleNotifications' },
+  notificationsCount: { m: 'GET', p: '/api/Notifications/NotificationsCount' },
+  notificationsStatus: { m: 'GET', p: '/api/Notifications/NotificationsStatus' },
+  notifFixedTypes: { m: 'GET', p: '/api/Notifications/NotificationsFixedRequestTypes' },
+  notifFlexTypes: { m: 'GET', p: '/api/Notifications/NotificationsFlexableRequestTypes' },
+  markRead: { m: 'POST', p: '/api/Notifications/MarkNotificationAsRead' }
+};
+function apiEndpoint(name, params) {
+  var e = ENDPOINTS[name];
+  if (!e) throw new Error('unknown endpoint: ' + name);
+  return apiCall(e.m, e.p, params || {}, { auth: e.auth !== false });
+}
+try { window.DAWAMI = { endpoints: ENDPOINTS, call: apiEndpoint }; } catch (e) { }
+
+/* ---------------- قراءة دفاعية للاستجابات ---------------- */
+function ci(obj) {
+  var map = {};
+  if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+    Object.keys(obj).forEach(function (k) { map[String(k).toLowerCase().replace(/[_\s]/g, '')] = obj[k]; });
+  }
+  return function () {
+    for (var i = 0; i < arguments.length; i++) {
+      var key = String(arguments[i]).toLowerCase().replace(/[_\s]/g, '');
+      if (key in map) {
+        var v = map[key];
+        if (v !== undefined && v !== null && v !== '') return v;
+      }
+    }
+    return undefined;
+  };
+}
+function get(o) {
+  var g = ci(o);
+  return g.apply(null, Array.prototype.slice.call(arguments, 1));
+}
+function unwrap(j) {
+  if (j == null) return null;
+  if (Array.isArray(j)) return j;
+  if (typeof j !== 'object') return j;
+  var d = get(j, 'data', 'result', 'payload', 'value');
+  if (d !== undefined && d !== null) return d;
+  return j;
+}
+function listFrom(p) {
+  if (!p) return [];
+  if (Array.isArray(p)) return p;
+  if (typeof p !== 'object') return [];
+  var direct = get(p, 'data', 'items', 'list', 'result', 'records', 'rows', 'details', 'notifications', 'requests');
+  if (Array.isArray(direct)) return direct;
+  for (var k in p) { if (Array.isArray(p[k])) return p[k]; }
+  return [];
+}
+function okFlag(j) {
+  if (j == null) return true;
+  if (typeof j !== 'object') return true;
+  var v = get(j, 'success', 'isSuccess', 'issuccess', 'ok');
+  if (v === undefined) return true;
+  return v === true || v === 1 || String(v).toLowerCase() === 'true';
+}
+function msgOf(j) {
+  if (!j || typeof j !== 'object') return '';
+  return String(get(j, 'message', 'msg', 'error', 'errorMessage') || '');
 }
 
-// ============ Config persistence ============
-const baseUrlInput = $("baseUrl");
-const tokenInput = $("authToken");
-baseUrlInput.value = localStorage.getItem("fls_base_url") || "";
-tokenInput.value  = localStorage.getItem("fls_token") || "";
+function normDate(v) {
+  if (!v) return '';
+  var s = String(v);
+  var m = s.match(/\/Date\((-?\d+)\)\//);
+  if (m) { var d = new Date(parseInt(m[1], 10)); return isoOf(d); }
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if (m) return m[3] + '-' + pad(m[2]) + '-' + pad(m[1]);
+  var d2 = new Date(s);
+  if (!isNaN(d2.getTime())) return isoOf(d2);
+  return '';
+}
+function normTime(v) {
+  if (!v) return '';
+  var s = String(v);
+  var m = s.match(/(\d{1,2}):(\d{2})/);
+  if (m) return pad(m[1]) + ':' + m[2];
+  var mm = s.match(/\/Date\((-?\d+)\)\//);
+  if (mm) { var d = new Date(parseInt(mm[1], 10)); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  return '';
+}
 
-$("saveConfigBtn").addEventListener("click", () => {
-  localStorage.setItem("fls_base_url", baseUrlInput.value);
-  localStorage.setItem("fls_token", tokenInput.value);
-  showToast("Configuration saved");
+function statusOf(o) {
+  var s = String(get(o, 'status_name', 'statusName', 'status', 'req_status', 'request_status', 'state') || '').toLowerCase();
+  if (/reject|مرفوض|رفض|مؤجل/.test(s)) return 'rejected';
+  if (/cancel|ملغ|إلغاء/.test(s)) return 'canceled';
+  if (/approv|accept|مقبول|موافق|تمت الموافقة|معتمد/.test(s)) return 'approved';
+  if (/pending|wait|قيد|انتظار|معلق|جديد/.test(s)) return 'pending';
+  var id = get(o, 'status_id', 'statusId', 'status_code');
+  if (id !== undefined) {
+    var n = parseInt(id, 10);
+    if (n === 1) return 'pending';
+    if (n === 2 || n === 3) return 'approved';
+    if (n === 4) return 'rejected';
+  }
+  return 'pending';
+}
+function typeOf(o) {
+  var s = String(get(o, 'req_type', 'reqType', 'request_type', 'type_name', 'requestType', 'type') || '').toLowerCase();
+  if (/leave|إجاز|اجاز|vacation|holiday/.test(s)) return 'leave';
+  if (/permission|إذن|اذن|permission|excuse/.test(s)) return 'permission';
+  if (/absence|غياب|absent/.test(s)) return 'absence';
+  if (/shift|وردي/.test(s)) return 'shift';
+  if (/hour|ساع/.test(s)) return 'hours';
+  return 'leave';
+}
+var TYPE_LABEL = { leave: 'إجازة', absence: 'غياب', permission: 'إذن', shift: 'وردية', hours: 'ساعات عمل' };
+var STATUS_LABEL = { pending: 'قيد المراجعة', approved: 'مقبول', rejected: 'مرفوض', canceled: 'ملغي' };
+
+function sysType() {
+  var u = (S.live.data && S.live.data.user) || null;
+  var st = u ? String(u.sysType || '') : '';
+  if (/flex/i.test(st)) return 'flexible';
+  return 'fixed';
+}
+function empId() {
+  if (S.session && S.session.empId) return S.session.empId;
+  var u = (S.live.data && S.live.data.user) || null;
+  return u && u.empId ? u.empId : '';
+}
+
+/* ---------------- محمّلات البيانات الحيّة ---------------- */
+function setLoading(k, v) { S.live.loading[k] = v; }
+function setErr(k, e) {
+  if (!e) { S.live.err[k] = null; return; }
+  var m = e.message || String(e);
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) m = 'تعذّر الوصول إلى السيرفر — تحقّق من الشبكة أو من صلاحيات CORS';
+  else if (/HTTP 401|HTTP 403/.test(m)) m = 'الجلسة منتهية أو غير مصرّح — سجّل الدخول من جديد (' + m + ')';
+  else if (/HTTP 5/.test(m)) m = 'خطأ في السيرفر (' + m + ')';
+  S.live.err[k] = m;
+}
+
+async function loadHome(force) {
+  if (!S.session) return;
+  if (S.live.loading.home) return;
+  if (S.live.data.home && !force) return;
+  setLoading('home', true); setErr('home', null);
+  render();
+  var id = empId(), today = todayISO();
+  var year = today.slice(0, 4), month = today.slice(5, 7);
+  var out = await Promise.allSettled([
+    apiCall('GET', '/api/HR_attend/GetEmpAccountInfo', { emp_id: id }),
+    apiCall('GET', '/api/HR_attend/EmpShift_inDate', { emp_id: id, shift_date: today }),
+    apiCall('GET', '/api/HR_attend/EmpAccountMonthSummary', { emp_id: id, month: month, year: year }),
+    apiCall('GET', '/api/HR_attend/CurrentMonthAttend', { emp_id: id, month: month, year: year }),
+    apiCall('GET', '/api/HR_attend/Emp_Assigned_Shifts', { emp_id: id }),
+    apiCall('GET', '/api/AttendRequest/EmpTodayPermissionsLog', { emp_id: id }),
+    apiCall('GET', '/api/Notifications/NotificationsCount', { emp_id: id })
+  ]);
+  var fail = out.filter(function (r) { return r.status === 'rejected'; })[0];
+  if (fail) setErr('home', fail.reason);
+  try {
+    if (out[0].status === 'fulfilled') {
+      var u = unwrap(out[0].value.json) || {};
+      S.live.data.user = {
+        name: get(u, 'emp_name', 'empName', 'name', 'Emp_Name') || (S.session.empName || ''),
+        identity: get(u, 'emp_identity', 'empIdentity', 'identity', 'NationalID') || '',
+        empId: get(u, 'emp_id', 'empId', 'Emp_ID') || id,
+        dep: get(u, 'dep_id', 'depId', 'dep_name', 'department') || '',
+        title: get(u, 'job_title', 'jobTitle', 'title') || '',
+        sysType: get(u, 'sys_type', 'sysType', 'is_flexible') || 'fixed',
+        phone: get(u, 'phone', 'mobile') || '',
+        email: get(u, 'email', 'mail') || '',
+        hire: normDate(get(u, 'hire_date', 'hireDate', 'start_date'))
+      };
+    }
+    if (out[1].status === 'fulfilled') {
+      var sh = unwrap(out[1].value.json) || {};
+      var sh0 = listFrom(sh)[0] || sh;
+      S.live.data.shift = {
+        name: get(sh0, 'sh_name', 'shName', 'name') || 'الوردية',
+        start: normTime(get(sh0, 'sh_start_time', 'start_time', 'startTime')) || '--:--',
+        end: normTime(get(sh0, 'sh_end_time', 'end_time', 'endTime')) || '--:--',
+        flexible: /true|1/i.test(String(get(sh0, 'is_flexible', 'isFlexible'))),
+        location: get(sh0, 'location', 'branch', 'dep_name') || '',
+        group: get(sh0, 'shift_group', 'shiftGroup') || ''
+      };
+    }
+    if (out[2].status === 'fulfilled') {
+      var sm = unwrap(out[2].value.json) || {};
+      S.live.data.summary = {
+        workingDays: num(get(sm, 'workingDays', 'working_days')),
+        absentDays: num(get(sm, 'absentDays', 'absent_days')),
+        leaveDays: num(get(sm, 'leaveDays', 'leave_days')),
+        permissionTimes: num(get(sm, 'permissionTimes', 'permission_times', 'permissionMinutes')),
+        delayTimes: num(get(sm, 'delayTimes', 'delay_times', 'delayMinutes')),
+        attendanceRate: num(get(sm, 'attendanceRate', 'attendance_rate')),
+        totalHours: num(get(sm, 'totalHours', 'total_hours'))
+      };
+    }
+    if (out[3].status === 'fulfilled') {
+      var list = listFrom(unwrap(out[3].value.json));
+      var mine = list.filter(function (r) { return normDate(get(r, 'attend_date', 'attendDate', 'date')) === today; })[0];
+      if (mine) {
+        S.live.data.attendance = {
+          date: today,
+          attend: normTime(get(mine, 'attend_time', 'attendTime', 'recorded_time')) || null,
+          dismiss: normTime(get(mine, 'dismiss_time', 'dismissTime', 'attend_dismiss_time')) || null,
+          inside: !/false|0/i.test(String(get(mine, 'attend_inside', 'attendInside') === undefined ? 'true' : get(mine, 'attend_inside'))),
+          raw: mine
+        };
+      } else {
+        S.live.data.attendance = { date: today, attend: null, dismiss: null, inside: true };
+      }
+    }
+    if (out[4].status === 'fulfilled') {
+      S.live.data.shiftList = listFrom(unwrap(out[4].value.json)).map(function (s) {
+        return {
+          name: get(s, 'sh_name', 'name') || '—',
+          start: normTime(get(s, 'sh_start_time', 'start')) || '--:--',
+          end: normTime(get(s, 'sh_end_time', 'end')) || '--:--',
+          group: get(s, 'shift_group', 'group') || '',
+          role: get(s, 'shift_role', 'role') || ''
+        };
+      });
+    }
+    if (out[5].status === 'fulfilled') {
+      var p = unwrap(out[5].value.json);
+      S.live.data.perms = listFrom(p).map(function (x) {
+        return {
+          start: normTime(get(x, 'start_permission_time', 'start')),
+          end: normTime(get(x, 'end_permission_time', 'end')),
+          minutes: num(get(x, 'permDurationInMinutes', 'minutes'))
+        };
+      });
+    }
+    if (out[6] && out[6].status === 'fulfilled') {
+      var c = unwrap(out[6].value.json);
+      S.live.data.unread = num(get(c, 'count', 'unread', 'unreadCount') || (typeof c === 'number' ? c : 0));
+    }
+    S.live.data.home = true;
+  } catch (e) {
+    setErr('home', e);
+  }
+  setLoading('home', false);
+  render();
+}
+function num(v) { var n = parseFloat(String(v == null ? '' : v).replace(/[^\d.\-]/g, '')); return isNaN(n) ? 0 : n; }
+
+async function loadRequests(force) {
+  if (!S.session) return;
+  if (S.live.loading.requests) return;
+  if (S.live.data.requests && !force) return;
+  setLoading('requests', true); setErr('requests', null); render();
+  var id = empId(), today = todayISO();
+  var from = addDays(today, -120), to = addDays(today, 60);
+  var path = sysType() === 'flexible' ? '/api/AttendRequest/MyFlexbleRequests' : '/api/AttendRequest/MyFixedRequests';
+  try {
+    var r = await apiCall('GET', path, { emp_id: id, fromDate: from, toDate: to, status_id: '', type_id: '' });
+    var raw = unwrap(r.json);
+    var arr = listFrom(raw);
+    S.live.data.requests = arr.map(function (x, i) {
+      var type = typeOf(x);
+      var f = normDate(get(x, 'leave_date', 'absence_date', 'permission_date', 'note_date', 'from_date', 'date', 'sort_date', 'leave_dates'));
+      var t2 = normDate(get(x, 'to_date', 'leave_dates_end', 'end_date')) || f;
+      return {
+        id: String(get(x, 'req_id', 'id', 'request_id') || ('R' + i)),
+        type: type,
+        subtype: get(x, 'req_type', 'reqType', 'type_name') || TYPE_LABEL[type],
+        from: f, to: t2,
+        status: statusOf(x),
+        statusName: get(x, 'status_name', 'statusName') || STATUS_LABEL[statusOf(x)],
+        createdAt: normDate(get(x, 'sort_date', 'note_date', 'created_at')) || f,
+        reason: get(x, 'notes', 'note', 'reason', 'description') || '',
+        decidedBy: get(x, 'approved_rejected_by', 'approvedBy') || '',
+        minutes: num(get(x, 'permDurationInMinutes', 'minutes')),
+        raw: x
+      };
+    }).sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); });
+  } catch (e) {
+    setErr('requests', e);
+    S.live.data.requests = [];
+  }
+  setLoading('requests', false);
+  render();
+}
+
+async function loadNotifications(force) {
+  if (!S.session) return;
+  if (S.live.loading.notifications) return;
+  if (S.live.data.notifications && !force) return;
+  setLoading('notifications', true); setErr('notifications', null); render();
+  var id = empId(), today = todayISO();
+  var path = sysType() === 'flexible' ? '/api/Notifications/FlexbleNotifications' : '/api/Notifications/FixedNotifications';
+  try {
+    var r = await apiCall('GET', path, { emp_id: id, fromDate: addDays(today, -120), toDate: addDays(today, 30), status_id: '', type_id: '' });
+    var arr = listFrom(unwrap(r.json));
+    S.live.data.notifications = arr.map(function (x, i) {
+      return {
+        id: String(get(x, 'id', 'notification_id', 'notif_id') || ('N' + i)),
+        title: get(x, 'title', 'subject') || 'إشعار',
+        body: get(x, 'body', 'message', 'text') || '',
+        at: normDate(get(x, 'note_date', 'date', 'created_at')) || today,
+        time: normTime(get(x, 'note_date', 'date', 'created_at')),
+        seen: /true|1/i.test(String(get(x, 'is_seen', 'isSeen', 'seen'))),
+        kind: get(x, 'notification', 'type', 'kind') || 'info',
+        raw: x
+      };
+    });
+  } catch (e) {
+    setErr('notifications', e);
+    S.live.data.notifications = [];
+  }
+  setLoading('notifications', false);
+  render();
+}
+
+async function loadLeaves(force) {
+  if (!S.session) return;
+  if (S.live.loading.leaves) return;
+  if (S.live.data.leaves && !force) return;
+  setLoading('leaves', true); setErr('leaves', null); render();
+  try {
+    var r = await apiCall('GET', '/api/AttendRequest/EmpAllLeavesBalance', { emp_id: empId() });
+    var arr = listFrom(unwrap(r.json));
+    S.live.data.leaves = arr.map(function (x) {
+      var total = num(get(x, 'allawed_days', 'allowed_days', 'total'));
+      var used = num(get(x, 'used_days', 'useddays', 'used'));
+      var remain = get(x, 'remain_days_str') !== undefined ? num(get(x, 'remain_days_str')) : (total - used);
+      return {
+        name: get(x, 'agaza_name', 'leave_name', 'name') || 'إجازة',
+        total: total, used: used, remain: remain,
+        remainStr: get(x, 'remain_days_str') || '', allowedStr: get(x, 'allawed_days_str') || '', usedStr: get(x, 'useddays_str') || '',
+        raw: x
+      };
+    });
+  } catch (e) { setErr('leaves', e); S.live.data.leaves = []; }
+  setLoading('leaves', false); render();
+}
+
+async function loadReport(from, to) {
+  if (!S.session) return;
+  if (S.live.loading.report) return;
+  setLoading('report', true); setErr('report', null); render();
+  var path = sysType() === 'flexible' ? '/api/HR_attend/FlexAttendanceReport' : '/api/HR_attend/FixedAttendanceReport';
+  try {
+    var r = await apiCall('GET', path, { emp_id: empId(), fromDate: from, toDate: to });
+    var arr = listFrom(unwrap(r.json));
+    S.live.data.report = arr.map(function (x) {
+      var d = normDate(get(x, 'attend_date', 'date', 'day', 'shift_date'));
+      return {
+        date: d,
+        attend: normTime(get(x, 'attend', 'attend_time', 'attendTime')),
+        dismiss: normTime(get(x, 'dismiss', 'dismiss_time', 'dismissTime')),
+        status: get(x, 'status', 'attend_role', 'day_status') || '',
+        late: num(get(x, 'minutes_diff', 'late_minutes')),
+        raw: x
+      };
+    }).filter(function (r2) { return !!r2.date; });
+  } catch (e) { setErr('report', e); S.live.data.report = []; }
+  setLoading('report', false); render();
+}
+
+/* ---------------- أوامر حيّة ---------------- */
+function fakeGeo() {
+  return new Promise(function (resolve) {
+    if (!navigator.geolocation) return resolve({ lat: 30.7865, lon: 31.0004, simulated: true });
+    var done = false;
+    var t = setTimeout(function () { if (!done) { done = true; resolve({ lat: 30.7865, lon: 31.0004, simulated: true }); } }, 6000);
+    navigator.geolocation.getCurrentPosition(function (p) {
+      if (done) return; done = true; clearTimeout(t);
+      resolve({ lat: p.coords.latitude, lon: p.coords.longitude, simulated: false });
+    }, function () {
+      if (done) return; done = true; clearTimeout(t);
+      resolve({ lat: 30.7865, lon: 31.0004, simulated: true });
+    }, { timeout: 6000, enableHighAccuracy: false, maximumAge: 60000 });
+  });
+}
+
+async function liveAttend(kind) {
+  var g = await fakeGeo();
+  var body = { emp_id: empId(), Latitude: g.lat, Longitude: g.lon, radius: 200 };
+  if (kind === 'in') body.attend_inside = true; else body.dismiss_inside = true;
+  var path = kind === 'in' ? '/api/HR_attend/emp_attend' : '/api/HR_attend/emp_dismiss';
+  try {
+    var r = await apiCall('POST', path, body);
+    var m = msgOf(r.json) || 'تم بنجاح';
+    toast(m);
+    await loadHome(true);
+  } catch (e) {
+    toast('فشل: ' + (e.message || 'خطأ في الشبكة'));
+  }
+}
+
+
+/* ============================================================
+   الشاشات: الدخول، التفعيل، كلمة المرور الأولى، الرئيسية
+   ============================================================ */
+
+function toast(msg) {
+  var t = $('#toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function () { t.classList.remove('show'); }, 2800);
+}
+function statusChip(s) {
+  var label = STATUS_LABEL[s] || 'قيد المراجعة';
+  return '<span class="status ' + s + '">' + label + '</span>';
+}
+function typeIco(t) {
+  var ic = t === 'permission' ? 'clock' : (t === 'absence' ? 'alert' : 'calendar');
+  var cls = (t === 'permission' || t === 'absence' || t === 'leave') ? t : 'leave';
+  return '<div class="req-ico ' + cls + '">' + icon(ic, 19) + '</div>';
+}
+
+/* ---------------- login ---------------- */
+function loginScreen() {
+  return '' +
+    '<div class="login">' +
+    '<div class="login-top">' +
+    '<div class="brand-mark">' + logoSVG(40) + '</div>' +
+    '<h1>دوامي</h1>' +
+    '<p>الحضور والانصراف والطلبات</p>' +
+    '</div>' +
+    '<div class="login-sheet">' +
+    '<h2>تسجيل الدخول</h2>' +
+    '<p class="lead">بالرقم القومي وكلمة المرور الخاصة بحسابك</p>' +
+    '<form id="loginForm" autocomplete="off">' +
+    '<label class="field"><span>الرقم القومي</span>' +
+    '<input id="nid" inputmode="numeric" maxlength="14" placeholder="14 رقمًا"></label>' +
+    '<label class="field"><span>كلمة المرور</span>' +
+    '<input id="pwd" type="password" placeholder="••••••••"></label>' +
+    '<div class="err" id="loginErr"></div>' +
+    '<button class="btn primary" type="submit" id="loginBtn">دخول</button>' +
+    '</form>' +
+    '<div class="demo-hint">السيرفر: <span class="mono">' + esc(S.baseUrl) + '</span><br>' +
+    'كلمة المرور لا تُحفظ. التوكن يُخزَّن على هذا الجهاز فقط لاستخدامه في الطلبات التالية.<br>' +
+    'أول دخول من جهاز جديد قد يتطلب تفعيل الجهاز من مسؤول النظام.</div>' +
+    '<div class="foot-note">كل البيانات تُقرأ من السيرفر مباشرة<br>ولا يوجد أي محتوى تجريبي داخل التطبيق</div>' +
+    '</div>' +
+    '</div>';
+}
+
+/* ---------------- device activation ---------------- */
+function activateScreen() {
+  var raw = S.live.activationRaw;
+  return '' +
+    '<div class="screen">' +
+    '<div class="appbar"><button class="icon-btn plain" data-act="to-login">' + icon('back', 20) + '</button><h1>تفعيل الجهاز</h1><span style="width:38px"></span></div>' +
+    '<div class="body">' +
+    '<div class="banner warn"><div>' + icon('shield', 20) + '</div><div><b>هذا الجهاز غير مفعّل</b>السيرفر رفض الجلسة لأن الجهاز غير مرتبط بحسابك. التفعيل يتم من مسؤول النظام بعد إرسال الطلب.</div></div>' +
+    '<div class="card">' +
+    '<div class="kv"><span class="k">معرّف الجهاز (IMEI)</span><span class="v mono">' + esc(S.deviceId) + '</span></div>' +
+    '<div class="kv"><span class="k">الحساب</span><span class="v">' + esc((S.pending && S.pending.nid) || '—') + '</span></div>' +
+    '<div class="kv"><span class="k">الحالة</span><span class="v">' + (raw ? 'تم إرسال الطلب' : 'لم يُرسل بعد') + '</span></div>' +
+    '</div>' +
+    '<div style="height:14px"></div>' +
+    '<button class="btn primary" data-act="imei-request">إرسال طلب تفعيل الجهاز</button>' +
+    '<p class="hint" style="font-size:11px;color:var(--faint);margin-top:10px;line-height:1.7">يُرسل الطلب إلى <span class="mono">/api/Login/ChangeIMEIRequest</span> ويظهر رد السيرفر كما هو أدناه.</p>' +
+    (raw ? '<div class="card" style="margin-top:14px"><div class="sec-title" style="margin:0 0 8px"><h2>رد السيرفر</h2></div><div class="dbg" style="margin:0"><div class="dbg-b"><pre style="white-space:pre-wrap;font-size:10.5px;direction:ltr;text-align:left;margin:0;color:#334155">' + esc(raw) + '</pre></div></div></div>' : '') +
+    '</div></div>';
+}
+
+/* ---------------- first password ---------------- */
+function setPasswordScreen() {
+  return '' +
+    '<div class="screen">' +
+    '<div class="appbar"><button class="icon-btn plain" data-act="to-login">' + icon('back', 20) + '</button><h1>تعيين كلمة المرور</h1><span style="width:38px"></span></div>' +
+    '<div class="body">' +
+    '<div class="banner info"><div>' + icon('key', 20) + '</div><div><b>مطلوب تعيين كلمة مرور جديدة</b>السيرفر طلب تغيير كلمة المرور قبل أول استخدام للحساب.</div></div>' +
+    '<form id="pwForm" class="card">' +
+    '<label class="field"><span>كلمة المرور الجديدة</span><input id="np1" type="password" placeholder="••••••••"></label>' +
+    '<label class="field"><span>تأكيد كلمة المرور</span><input id="np2" type="password" placeholder="••••••••"></label>' +
+    '<div class="err" id="pwErr"></div>' +
+    '<button class="btn primary" type="submit">حفظ والمتابعة</button>' +
+    '</form>' +
+    '<p class="hint" style="font-size:11px;color:var(--faint);margin-top:12px;line-height:1.7">يُرسل إلى <span class="mono">/api/Login/SetFirstPassword</span> بالحقول newPassword و confirmPassword و deviceId.</p>' +
+    '</div></div>';
+}
+
+/* ---------------- home ---------------- */
+function homeScreen() {
+  var v = view(), t = todayISO();
+  var a = v.attendance || {};
+  var live = v.source === 'live';
+  var loading = live && S.live.loading.home;
+  var err = live ? S.live.err.home : null;
+  var sum = v.summary || {};
+  var sh = v.shift || {};
+  var presentDays = (sum.presentDays != null) ? sum.presentDays
+    : Math.max(0, (sum.workingDays || 0) - (sum.absentDays || 0) - (sum.leaveDays || 0));
+
+  var startM = timeToMin(sh.start) || 480, endM = timeToMin(sh.end) || 960;
+  var nowM = timeToMin(nowHM());
+  var pct = Math.max(0, Math.min(100, Math.round(((nowM - startM) / Math.max(1, endM - startM)) * 100)));
+
+  var punch;
+  if (a.attend && a.dismiss) {
+    punch = '<div class="punch">' +
+      '<div class="punch-head"><div class="punch-icon done">' + icon('check', 22) + '</div>' +
+      '<div><div class="punch-title">أتممت يوم العمل</div><div class="punch-sub">تم تسجيل الحضور والانصراف بنجاح</div></div></div>' +
+      '<div class="times">' +
+      '<div class="time-box in"><div class="lbl">الحضور</div><div class="val">' + esc(a.attend) + '</div></div>' +
+      '<div class="time-box out"><div class="lbl">الانصراف</div><div class="val">' + esc(a.dismiss) + '</div></div>' +
+      '</div></div>';
+  } else if (a.attend) {
+    punch = '<div class="punch">' +
+      '<div class="punch-head"><div class="punch-icon out">' + icon('clock', 22) + '</div>' +
+      '<div><div class="punch-title">أنت في العمل الآن</div><div class="punch-sub">سجّلت حضورك ' + esc(a.attend) + ' — لا تنسَ الانصراف</div></div></div>' +
+      '<div class="times">' +
+      '<div class="time-box in"><div class="lbl">الحضور</div><div class="val">' + esc(a.attend) + '</div></div>' +
+      '<div class="time-box out"><div class="lbl">الانصراف</div><div class="val">--:--</div></div>' +
+      '</div>' +
+      '<button class="btn danger" data-act="punch" data-kind="out">' + icon('logout', 19) + ' تسجيل الانصراف</button></div>';
+  } else {
+    punch = '<div class="punch">' +
+      '<div class="punch-head"><div class="punch-icon">' + icon('pin', 22) + '</div>' +
+      '<div><div class="punch-title">لم تسجّل حضورك اليوم</div><div class="punch-sub">الوردية تبدأ ' + esc(sh.start || '08:00') + ' — سجّل حضورك الآن</div></div></div>' +
+      '<button class="btn primary" data-act="punch" data-kind="in">' + icon('pin', 19) + ' تسجيل الحضور</button></div>';
+  }
+
+  if (S.ui && S.ui.punching) {
+    punch = '<div class="punch"><div class="punch-head"><div class="punch-icon out">' + icon('pin', 22) + '</div>' +
+      '<div><div class="punch-title">جارٍ تحديد موقعك…</div><div class="punch-sub">' + (S.ui.punching === 'in' ? 'تسجيل الحضور' : 'تسجيل الانصراف') + ' بعد تأكيد الموقع</div></div></div></div>';
+  }
+
+  var permsRow = (v.perms && v.perms.length) ?
+    '<div class="sec-title"><h2>أذونات اليوم</h2></div><div class="card">' +
+    v.perms.map(function (p) {
+      return '<div class="kv"><span class="k">إذن من ' + esc(p.start || '—') + ' إلى ' + esc(p.end || '—') + '</span><span class="v">' + (p.minutes || 0) + ' دقيقة</span></div>';
+    }).join('') + '</div>' : '';
+
+  return '' +
+    '<div class="screen">' +
+    '<div class="hero">' +
+    '<div class="hero-top">' +
+    '<div style="flex:1"><div class="hero-hello">' + greeting() + '</div><div class="hero-name">' + esc(v.user.name) + '</div></div>' +
+    '<button class="icon-btn" data-go="#/notifications">' + icon('bell', 20) + (unreadCount() ? '<span class="badge">' + unreadCount() + '</span>' : '') + '</button>' +
+    (live ? '<button class="icon-btn" data-go="#/debug" title="لوحة التصحيح">' + icon('bug', 19) + '</button>' : '') +
+    '</div>' +
+    '<div class="hero-date">' + fmtFull(t) + ' · ' + nowHM() + (live ? ' · <span class="live-chip"><i></i>سيرفر حقيقي</span>' : '') + '</div>' +
+    '<div class="shift-card">' +
+    '<div class="shift-top"><div class="shift-name">' + esc(sh.name || 'لا توجد وردية مسندة') + '</div>' +
+    '<span class="chip-glass">' + (sh.flexible ? 'ساعات مرنة' : 'وردية ثابتة') + '</span></div>' +
+    '<div class="shift-time">' + esc(sh.start || '--:--') + ' — ' + esc(sh.end || '--:--') + '</div>' +
+    (sh.location ? '<div class="shift-meta">' + icon('pin', 13) + esc(sh.location) + '</div>' : '') +
+    '<div class="shift-bar"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="shift-bar-label"><span>بدأت ' + esc(sh.start || '--:--') + '</span><span>' + (nowM > endM ? 'انتهت الوردية' : 'متبقي ' + Math.max(0, Math.round((endM - nowM) / 60)) + ' ساعة') + '</span></div>' +
+    '</div>' +
+    '</div>' +
+    '<div class="body">' +
+    (err ? '<div class="banner err"><div>' + icon('alert', 20) + '</div><div><b>تعذّر تحميل بعض البيانات</b>' + esc(err) + '</div></div>' : '') +
+    (loading ? '<div class="skeleton"></div><div class="skeleton" style="height:90px"></div>' : '') +
+    '<div class="card">' + punch + '</div>' +
+    '<div class="sec-title"><h2>ملخص الشهر</h2><button class="link" data-go="#/reports">التفاصيل</button></div>' +
+    '<div class="stats">' +
+    '<div class="stat green"><div class="ico">' + icon('check', 16) + '</div><div class="k">أيام الحضور</div><div class="v">' + presentDays + '<small>يوم</small></div></div>' +
+    '<div class="stat red"><div class="ico">' + icon('x', 16) + '</div><div class="k">أيام الغياب</div><div class="v">' + (sum.absentDays || 0) + '<small>يوم</small></div></div>' +
+    '<div class="stat brand"><div class="ico">' + icon('calendar', 16) + '</div><div class="k">أيام الإجازة</div><div class="v">' + (sum.leaveDays || 0) + '<small>يوم</small></div></div>' +
+    '<div class="stat amber"><div class="ico">' + icon('clock', 16) + '</div><div class="k">دقائق التأخير</div><div class="v">' + (sum.delayTimes || 0) + '<small>د</small></div></div>' +
+    '<div class="stat amber"><div class="ico">' + icon('filter', 16) + '</div><div class="k">دقائق الأذونات</div><div class="v">' + (sum.permissionTimes || 0) + '<small>د</small></div></div>' +
+    '<div class="stat green"><div class="ico">' + icon('chart', 16) + '</div><div class="k">ساعات العمل</div><div class="v">' + (sum.totalHours || 0) + '<small>س</small></div></div>' +
+    '</div>' +
+    '<div class="rate-wrap">' +
+    '<div class="rate-head"><span>نسبة الالتزام</span><b>' + (sum.attendanceRate || 0) + '%</b></div>' +
+    '<div class="track"><i style="width:' + Math.max(2, Math.min(100, sum.attendanceRate || 0)) + '%"></i></div>' +
+    '<div class="shift-bar-label" style="color:var(--muted);margin-top:7px"><span>أيام العمل: ' + (sum.workingDays || 0) + '</span><span>' + presentDays + ' حضور</span></div>' +
+    '</div>' +
+    '<div class="sec-title"><h2>إجراءات سريعة</h2></div>' +
+    '<div class="quick">' +
+    '<button data-go="#/new"><span style="color:var(--brand)">' + icon('plus', 22) + '</span>طلب جديد</button>' +
+    '<button data-go="#/reports"><span style="color:var(--brand)">' + icon('chart', 22) + '</span>التقارير</button>' +
+    '<button data-go="#/reports"><span style="color:var(--brand)">' + icon('calendar', 22) + '</span>رصيد الإجازات</button>' +
+    '</div>' +
+    permsRow +
+    '</div></div>';
+}
+
+
+/* ============================================================
+   الشاشات: الطلبات، التفاصيل، طلب جديد، التقارير، الإشعارات، حسابي، التصحيح
+   ============================================================ */
+
+function reqInRange(r, range) {
+  if (range === 'all') return true;
+  var t = todayISO(), d = parseISO(t);
+  if (range === 'month') {
+    var first = isoOf(new Date(d.getFullYear(), d.getMonth(), 1));
+    return r.from >= first || r.createdAt >= first;
+  }
+  if (range === 'last') {
+    var f = new Date(d.getFullYear(), d.getMonth() - 1, 1), l = new Date(d.getFullYear(), d.getMonth(), 0);
+    return r.from >= isoOf(f) && r.from <= isoOf(l);
+  }
+  if (range === '3m') return r.from >= addDays(t, -90);
+  return true;
+}
+function filterRequests() {
+  var v = view();
+  return v.requests.filter(function (r) {
+    if (S.ui.tab !== 'all' && r.status !== S.ui.tab) return false;
+    return reqInRange(r, S.ui.range);
+  });
+}
+
+function requestsScreen() {
+  var v = view(), live = v.source === 'live';
+  var loading = live && S.live.loading.requests;
+  var err = live ? S.live.err.requests : null;
+  var all = v.requests;
+  var counts = {
+    all: all.length,
+    pending: all.filter(function (r) { return r.status === 'pending'; }).length,
+    approved: all.filter(function (r) { return r.status === 'approved'; }).length,
+    rejected: all.filter(function (r) { return r.status === 'rejected'; }).length
+  };
+  var list = filterRequests();
+  var tabs = [['all', 'الكل'], ['pending', 'قيد المراجعة'], ['approved', 'مقبول'], ['rejected', 'مرفوض']];
+  var ranges = [['week', 'هذا الأسبوع'], ['month', 'هذا الشهر'], ['last', 'الشهر الماضي'], ['3m', 'آخر 3 شهور'], ['all', 'كل الفترات']];
+
+  var rows = list.map(function (r) {
+    return '<div class="req" data-go="#/request/' + esc(r.id) + '">' +
+      typeIco(r.type) +
+      '<div class="req-main"><div class="req-title">' + esc(r.subtype || TYPE_LABEL[r.type]) + '</div>' +
+      '<div class="req-sub"><span>' + (r.type === 'permission' ? fmtShort(r.from) + ' · ' + (r.minutes || 0) + ' دقيقة' : (r.from === r.to ? fmtShort(r.from) : fmtShort(r.from) + ' — ' + fmtShort(r.to))) + '</span>' +
+      '<span class="dot"></span><span>' + esc(r.id) + '</span></div></div>' +
+      statusChip(r.status) + '</div>';
+  }).join('');
+
+  if (!rows) {
+    rows = '<div class="empty">' + icon('doc', 40) + '<b>لا توجد طلبات في هذه الفترة</b><p>جرّب تغيير الفلتر أو أضف طلبًا جديدًا بالزر أدناه</p></div>';
+  }
+
+  return '' +
+    '<div class="screen">' +
+    '<div class="appbar"><h1>طلباتي<span class="sub">' + all.length + ' طلب · ' + counts.pending + ' قيد المراجعة</span></h1>' +
+    (live ? '<button class="icon-btn" data-go="#/debug">' + icon('bug', 19) + '</button>' : '<span style="width:38px"></span>') + '</div>' +
+    '<div class="body">' +
+    (err ? '<div class="banner err"><div>' + icon('alert', 20) + '</div><div><b>تعذّر تحميل الطلبات</b>' + esc(err) + '</div></div>' : '') +
+    '<div class="seg" style="margin-bottom:12px">' +
+    tabs.map(function (t) {
+      return '<button class="' + (S.ui.tab === t[0] ? 'on' : '') + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + (counts[t[0]] ? ' (' + counts[t[0]] + ')' : '') + '</button>';
+    }).join('') + '</div>' +
+    '<div class="chips" style="margin-bottom:12px">' +
+    ranges.map(function (r) {
+      return '<button class="chip ' + (S.ui.range === r[0] ? 'on' : '') + '" data-act="range" data-v="' + r[0] + '">' + r[1] + '</button>';
+    }).join('') + '</div>' +
+    (loading ? '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>' : rows) +
+    '</div></div>' +
+    '<button class="fab" data-go="#/new" aria-label="طلب جديد">' + icon('plus', 24) + '</button>';
+}
+
+function requestById(id) {
+  var v = view();
+  var r = v.requests.filter(function (x) { return String(x.id) === String(id); })[0];
+  return r || null;
+}
+
+function detailScreen(id) {
+  var r = requestById(id);
+  if (!r) {
+    return '<div class="screen"><div class="appbar"><button class="icon-btn plain" data-go="#/requests">' + icon('back', 20) + '</button><h1>تفاصيل الطلب</h1><span style="width:38px"></span></div>' +
+      '<div class="body"><div class="empty">' + icon('doc', 40) + '<b>الطلب غير موجود</b><p>ربما تم حذفه أو تغيّر الفلتر</p></div></div></div>';
+  }
+  var rows = [
+    ['نوع الطلب', r.subtype || TYPE_LABEL[r.type]],
+    ['رقم الطلب', r.id],
+    ['من تاريخ', fmtFull(r.from)]
+  ];
+  if (r.to && r.to !== r.from) rows.push(['إلى تاريخ', fmtFull(r.to)]);
+  if (r.type === 'permission') rows.push(['المدة', (r.minutes || 0) + ' دقيقة']);
+  rows.push(['تاريخ التقديم', fmtFull(r.createdAt || r.from)]);
+  if (r.decidedBy) rows.push(['القرار بواسطة', r.decidedBy]);
+
+  var timeline = '<div class="timeline">' +
+    '<div class="tl"><div class="tl-dot">' + icon('doc', 12) + '</div><div><div class="tl-t">تم إرسال الطلب</div><div class="tl-s">' + fmtFull(r.createdAt || r.from) + '</div></div></div>' +
+    '<div class="tl"><div class="tl-dot ' + (r.status === 'pending' ? '' : 'gray') + '">' + icon('clock', 12) + '</div><div><div class="tl-t">قيد مراجعة المسؤول</div><div class="tl-s">' + (r.status === 'pending' ? 'بانتظار القرار' : 'تمت المراجعة') + '</div></div></div>' +
+    '<div class="tl"><div class="tl-dot ' + (r.status === 'pending' ? 'gray' : '') + '">' + icon(r.status === 'rejected' ? 'x' : 'check', 12) + '</div><div><div class="tl-t">' + (r.status === 'approved' ? 'تمت الموافقة' : r.status === 'rejected' ? 'تم الرفض' : 'القرار') + '</div><div class="tl-s">' + (r.decidedAt ? fmtFull(r.decidedAt) : (r.status === 'pending' ? 'لم يصدر بعد' : '')) + '</div></div></div>' +
+    '</div>';
+
+  return '' +
+    '<div class="screen">' +
+    '<div class="appbar"><button class="icon-btn plain" data-go="#/requests">' + icon('back', 20) + '</button><h1>تفاصيل الطلب</h1><span style="width:38px"></span></div>' +
+    '<div class="detail-hero"><div class="t">' + esc(r.subtype || TYPE_LABEL[r.type]) + '</div>' +
+    '<div class="s">' + esc(r.id) + ' · ' + statusChip(r.status) + '</div></div>' +
+    '<div class="body">' +
+    '<div class="card">' + rows.map(function (x) {
+      return '<div class="kv"><span class="k">' + x[0] + '</span><span class="v">' + esc(x[1]) + '</span></div>';
+    }).join('') + '</div>' +
+    (r.reason ? '<div class="sec-title"><h2>السبب</h2></div><div class="card" style="font-size:13px;line-height:1.8">' + esc(r.reason) + '</div>' : '') +
+    '<div class="sec-title"><h2>مسار الطلب</h2></div><div class="card">' + timeline + '</div>' +
+    (S.mode === 'live' && r.raw ? '<div class="sec-title"><h2>البيانات الخام</h2><button class="link" data-act="raw" data-v="' + esc(r.id) + '">' + (S.ui.rawOpen[r.id] ? 'إخفاء' : 'عرض') + '</button></div>' +
+      (S.ui.rawOpen[r.id] ? '<div class="dbg"><div class="dbg-b"><pre style="white-space:pre-wrap;font-size:10px;direction:ltr;text-align:left;margin:0;color:#334155;max-height:300px;overflow:auto">' + esc(JSON.stringify(r.raw, null, 2)) + '</pre></div></div>' : '') : '') +
+    '</div></div>';
+}
+
+function newRequestScreen() {
+  var type = S.ui.reqType;
+  var t = todayISO();
+  var body = '';
+  if (type === 'leave') {
+    body = '<label class="field"><span>نوع الإجازة</span><select id="leaveType"><option>إجازة سنوية</option><option>إجازة مرضية</option><option>إجازة عارضة</option></select></label>' +
+      '<div class="row2"><label class="field"><span>من تاريخ</span><input type="date" id="from" value="' + addDays(t, 1) + '"></label>' +
+      '<label class="field"><span>إلى تاريخ</span><input type="date" id="to" value="' + addDays(t, 2) + '"></label></div>';
+  } else if (type === 'absence') {
+    body = '<label class="field"><span>تاريخ الغياب</span><input type="date" id="from" value="' + t + '"></label>';
+  } else {
+    body = '<div class="row2"><label class="field"><span>التاريخ</span><input type="date" id="from" value="' + t + '"></label>' +
+      '<label class="field"><span>من الساعة</span><input type="time" id="permTime" value="10:00"></label></div>' +
+      '<label class="field"><span>المدة</span><select id="permDur"><option value="30">30 دقيقة</option><option value="60" selected>ساعة</option><option value="120">ساعتان</option><option value="240">4 ساعات</option></select></label>';
+  }
+
+  return '' +
+    '<div class="screen">' +
+    '<div class="appbar"><button class="icon-btn plain" data-go="#/requests">' + icon('back', 20) + '</button><h1>طلب جديد</h1><span style="width:38px"></span></div>' +
+    '<div class="body">' +
+    '<div class="type-pick">' +
+    '<button class="type ' + (type === 'absence' ? 'on' : '') + '" data-act="rtype" data-v="absence">' + icon('alert', 20) + 'غياب</button>' +
+    '<button class="type ' + (type === 'leave' ? 'on' : '') + '" data-act="rtype" data-v="leave">' + icon('calendar', 20) + 'إجازة</button>' +
+    '<button class="type ' + (type === 'permission' ? 'on' : '') + '" data-act="rtype" data-v="permission">' + icon('clock', 20) + 'إذن</button>' +
+    '</div>' +
+    '<form id="reqForm" class="card">' +
+    body +
+    '<label class="field"><span>السبب / ملاحظات</span><textarea id="reason" placeholder="اكتب سبب الطلب…"></textarea></label>' +
+    '<div class="err" id="reqErr"></div>' +
+    '<button class="btn primary" type="submit" id="reqBtn">إرسال الطلب</button>' +
+    '</form>' +
+    '<div class="banner info" style="margin-top:14px"><div>' + icon('alert', 18) + '</div><div>الطلب يُرسل بحالة «قيد المراجعة» ويظهر في قائمة طلباتي فورًا.</div></div>' +
+    '</div></div>';
+}
+
+function repRange() {
+  var t = todayISO(), d = parseISO(t);
+  if (S.ui.repPreset === 'month') return { from: isoOf(new Date(d.getFullYear(), d.getMonth(), 1)), to: t };
+  if (S.ui.repPreset === 'last') {
+    return { from: isoOf(new Date(d.getFullYear(), d.getMonth() - 1, 1)), to: isoOf(new Date(d.getFullYear(), d.getMonth(), 0)) };
+  }
+  if (S.ui.repPreset === '30') return { from: addDays(t, -29), to: t };
+  return { from: S.ui.repFrom || addDays(t, -29), to: S.ui.repTo || t };
+}
+function reportRows(from, to) {
+  var rows = (S.live.data.report || []).map(function (r) {
+    var st = String(r.status || '').toLowerCase();
+    var kind = /absent|غياب/.test(st) ? 'absent'
+      : /leave|إجاز/.test(st) ? 'leave'
+      : /rest|holiday|عطلة|راحة/.test(st) ? 'weekend'
+      : (r.attend ? 'present' : 'pending');
+    return { date: r.date, attend: r.attend, dismiss: r.dismiss, late: r.late || 0, kind: kind };
+  }).sort(function (x, y) { return y.date.localeCompare(x.date); });
+  if (from && to) rows = rows.filter(function (r) { return r.date >= from && r.date <= to; });
+  return rows;
+}
+function reportPill(kind) {
+  var m = { present: ['p', 'حاضر'], absent: ['a', 'غياب'], leave: ['l', 'إجازة'], weekend: ['w', 'راحة'], pending: ['g', 'لم يسجل'], future: ['w', '—'] };
+  var x = m[kind] || ['w', '—'];
+  return '<span class="pill ' + x[0] + '">' + x[1] + '</span>';
+}
+
+function reportsScreen() {
+  var r = repRange();
+  var rows = reportRows(r.from, r.to);
+  var present = rows.filter(function (x) { return x.kind === 'present'; }).length;
+  var absent = rows.filter(function (x) { return x.kind === 'absent'; }).length;
+  var leave = rows.filter(function (x) { return x.kind === 'leave'; }).length;
+  var late = rows.reduce(function (s, x) { return s + (x.late || 0); }, 0);
+  var v = view();
+  var live = v.source === 'live';
+  var loading = live && S.live.loading.report;
+  var err = live ? S.live.err.report : null;
+
+  var leavesHtml = (v.leaves && v.leaves.length) ? v.leaves.map(function (l) {
+    var pct = l.total ? Math.min(100, Math.round((l.used / l.total) * 100)) : 0;
+    return '<div class="bal"><div class="bal-head"><span>' + esc(l.name) + '</span><b>' + (l.remain != null ? l.remain : (l.total - l.used)) + ' / ' + l.total + ' يوم</b></div>' +
+      '<div class="track"><i style="width:' + pct + '%"></i></div></div>';
+  }).join('') : '<div class="empty" style="padding:20px">' + icon('calendar', 30) + '<p>لا يوجد رصيد إجازات من السيرفر</p></div>';
+
+  return '' +
+    '<div class="screen">' +
+    '<div class="appbar"><button class="icon-btn plain" data-go="#/home">' + icon('back', 20) + '</button><h1>التقارير<span class="sub">تقرير الحضور ورصيد الإجازات</span></h1><span style="width:38px"></span></div>' +
+    '<div class="body">' +
+    '<div class="chips" style="margin-bottom:12px">' +
+    [['month', 'هذا الشهر'], ['last', 'الشهر الماضي'], ['30', 'آخر 30 يوم'], ['custom', 'مخصص']].map(function (p) {
+      return '<button class="chip ' + (S.ui.repPreset === p[0] ? 'on' : '') + '" data-act="reppreset" data-v="' + p[0] + '">' + p[1] + '</button>';
+    }).join('') + '</div>' +
+    (S.ui.repPreset === 'custom' ? '<div class="card" style="margin-bottom:12px"><div class="row2"><label class="field" style="margin:0"><span>من</span><input type="date" id="repFrom" value="' + r.from + '"></label><label class="field" style="margin:0"><span>إلى</span><input type="date" id="repTo" value="' + r.to + '"></label></div><button class="btn soft small" data-act="repapply" style="margin-top:10px">عرض</button></div>' : '') +
+    (err ? '<div class="banner err"><div>' + icon('alert', 20) + '</div><div><b>تعذّر تحميل التقرير</b>' + esc(err) + '</div></div>' : '') +
+    '<div class="stats" style="margin-bottom:12px">' +
+    '<div class="stat green"><div class="k">أيام حضور</div><div class="v">' + present + '</div></div>' +
+    '<div class="stat red"><div class="k">أيام غياب</div><div class="v">' + absent + '</div></div>' +
+    '<div class="stat brand"><div class="k">أيام إجازة</div><div class="v">' + leave + '</div></div>' +
+    '<div class="stat amber"><div class="k">دقائق تأخير</div><div class="v">' + late + '</div></div>' +
+    '</div>' +
+    '<div class="sec-title"><h2>سجل الحضور</h2><span style="font-size:11px;color:var(--muted)">' + fmtShort(r.from) + ' — ' + fmtShort(r.to) + '</span></div>' +
+    (loading ? '<div class="skeleton" style="height:200px"></div>' :
+      '<div class="card" style="padding:10px 8px">' +
+      '<div class="rep-head"><span>التاريخ</span><span>حضور</span><span>انصراف</span><span>تأخير</span><span>الحالة</span></div>' +
+      (rows.length ? rows.map(function (x) {
+        return '<div class="rep-row"><span class="d">' + fmtShort(x.date) + '<br><small style="color:var(--faint);font-size:9px">' + fmtDay(x.date) + '</small></span>' +
+          '<span class="t">' + (x.attend || '—') + '</span><span class="t">' + (x.dismiss || '—') + '</span>' +
+          '<span class="t ' + (x.late > 0 ? 'late' : '') + '">' + (x.late > 0 ? '+' + x.late : '—') + '</span>' +
+          '<span>' + reportPill(x.kind) + '</span></div>';
+      }).join('') : '<div class="empty" style="padding:24px">' + icon('doc', 30) + '<p>لا توجد بيانات في هذه الفترة</p></div>') +
+      '</div>') +
+    '<div class="sec-title"><h2>رصيد الإجازات</h2></div>' +
+    '<div class="card">' + leavesHtml + '</div>' +
+    '</div></div>';
+}
+
+function notificationsScreen() {
+  var v = view(), live = v.source === 'live';
+  var loading = live && S.live.loading.notifications;
+  var err = live ? S.live.err.notifications : null;
+  var all = v.notifications;
+  var list = S.ui.notif === 'unread' ? all.filter(function (n) { return !n.seen; }) : all;
+  var unread = unreadCount();
+
+  return '' +
+    '<div class="screen">' +
+    '<div class="appbar"><h1>الإشعارات<span class="sub">' + (unread ? unread + ' غير مقروء' : 'كل الإشعارات مقروءة') + '</span></h1>' +
+    '<button class="icon-btn" data-act="readall" title="تحديد الكل كمقروء">' + icon('check', 19) + '</button></div>' +
+    '<div class="body">' +
+    (err ? '<div class="banner err"><div>' + icon('alert', 20) + '</div><div><b>تعذّر تحميل الإشعارات</b>' + esc(err) + '</div></div>' : '') +
+    '<div class="seg" style="margin-bottom:12px">' +
+    '<button class="' + (S.ui.notif === 'all' ? 'on' : '') + '" data-act="notif" data-v="all">الكل (' + all.length + ')</button>' +
+    '<button class="' + (S.ui.notif === 'unread' ? 'on' : '') + '" data-act="notif" data-v="unread">غير مقروء (' + unread + ')</button>' +
+    '</div>' +
+    (loading ? '<div class="skeleton"></div><div class="skeleton"></div>' :
+      (list.length ? list.map(function (n) {
+        return '<div class="notif ' + (n.seen ? '' : 'unread') + '" data-act="read" data-v="' + esc(n.id) + '">' +
+          '<div class="notif-ico">' + icon(n.kind === 'reminder' ? 'clock' : n.kind === 'system' ? 'server' : 'bell', 18) + '</div>' +
+          '<div style="flex:1"><div class="notif-t">' + esc(n.title) + '</div><div class="notif-b">' + esc(n.body) + '</div>' +
+          '<div class="notif-time">' + fmtShort(n.at) + (n.time ? ' · ' + n.time : '') + '</div></div>' +
+          (!n.seen ? '<span class="unread-dot"></span>' : '') + '</div>';
+      }).join('') : '<div class="empty">' + icon('bell', 40) + '<b>لا توجد إشعارات</b><p>ستظهر هنا إشعارات الطلبات والتذكيرات</p></div>')) +
+    '</div></div>';
+}
+
+function maskId(s) {
+  s = String(s || '');
+  if (s.length < 8) return s;
+  return s.slice(0, 6) + '****' + s.slice(-2);
+}
+
+function profileScreen() {
+  var v = view(), u = v.user;
+  var live = S.mode === 'live';
+  var initials = String(u.name || '؟').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('');
+  var dbg = S.debug.slice(0, 3);
+
+  return '' +
+    '<div class="screen">' +
+    '<div class="appbar"><h1>حسابي</h1><span style="width:38px"></span></div>' +
+    '<div class="body">' +
+    '<div class="card prof-card"><div class="avatar">' + esc(initials) + '</div>' +
+    '<div style="flex:1"><div class="prof-name">' + esc(u.name) + '</div>' +
+    '<div class="prof-role">' + esc(u.title || u.dep || 'موظف') + '</div>' +
+    '<div style="margin-top:6px">' + (live ? '<span class="status approved">متصل بالسيرفر</span>' : '<span class="status pending">وضع تجريبي</span>') + '</div></div></div>' +
+
+    '<div class="sec-title"><h2>البيانات الشخصية</h2></div>' +
+    '<div class="rows">' +
+    '<div class="row"><span class="ri">' + icon('id', 18) + '</span><span class="rt">الرقم القومي</span><span class="rv mono">' + esc(maskId(u.identity)) + '</span></div>' +
+    '<div class="row"><span class="ri">' + icon('briefcase', 18) + '</span><span class="rt">القسم</span><span class="rv">' + esc(u.dep || '—') + '</span></div>' +
+    '<div class="row"><span class="ri">' + icon('building', 18) + '</span><span class="rt">رقم الموظف</span><span class="rv mono">' + esc(u.empId || '—') + '</span></div>' +
+    '<div class="row"><span class="ri">' + icon('phone', 18) + '</span><span class="rt">الجوال</span><span class="rv mono">' + esc(u.phone || '—') + '</span></div>' +
+    '<div class="row"><span class="ri">' + icon('mail', 18) + '</span><span class="rt">البريد</span><span class="rv">' + esc(u.email || '—') + '</span></div>' +
+    '<div class="row"><span class="ri">' + icon('shield', 18) + '</span><span class="rt">الجهاز</span><span class="rv mono">' + esc(String(S.deviceId).slice(0, 6)) + '…' + esc(String(S.deviceId).slice(-3)) + '</span></div>' +
+    '</div>' +
+
+    '<div class="sec-title"><h2>السيرفر</h2></div>' +
+    '<div class="card">' +
+    '<label class="field" style="margin:0"><span>عنوان السيرفر (Base URL)</span><input id="baseUrl" dir="ltr" value="' + esc(S.baseUrl) + '"></label>' +
+    '<div style="display:flex;gap:8px;margin-top:10px">' +
+    '<button class="btn soft small" data-act="save-base" style="flex:1">حفظ</button>' +
+    '<button class="btn neutral small" data-act="test-conn" style="flex:1">اختبار الاتصال</button>' +
+    '</div>' +
+    '<div class="hint" style="margin-top:8px">' + (S.session ? 'الجلسة نشطة — التوكن محفوظ على هذا الجهاز' : 'لا توجد جلسة نشطة') + '</div>' +
+    '</div>' +
+
+    '<div class="sec-title"><h2>أدوات التطوير</h2></div>' +
+    '<div class="rows">' +
+    '<div class="row tap" data-go="#/debug"><span class="ri">' + icon('bug', 18) + '</span><span class="rt">لوحة التصحيح (Raw API)</span><span class="rv">' + S.debug.length + ' استدعاء</span></div>' +
+    '<div class="row tap" data-go="#/chpw"><span class="ri">' + icon('key', 18) + '</span><span class="rt">تغيير كلمة المرور</span><span class="rv"></span></div>' +
+    '<div class="row tap" data-act="logout"><span class="ri" style="color:var(--red)">' + icon('logout', 18) + '</span><span class="rt" style="color:var(--red)">تسجيل الخروج</span><span class="rv"></span></div>' +
+    '</div>' +
+
+    (dbg.length ? '<div class="sec-title"><h2>آخر الاستدعاءات</h2><button class="link" data-go="#/debug">الكل</button></div>' +
+      '<div class="dbg"><div class="dbg-b">' + dbg.map(function (e) {
+        return '<div class="dbg-item"><span class="m">' + esc(e.method) + '</span> ' + esc(String(e.url).replace(apiBase(), '')) +
+          ' <span class="' + (e.status >= 400 || e.err ? 's4' : 's2') + '">' + (e.status || 'ERR') + '</span> <span class="t">' + e.ms + 'ms</span></div>';
+      }).join('') + '</div></div>' : '') +
+
+    '<div class="foot-note">دوامي — نسخة تعليمية 1.0<br>بيانات الوضع التجريبي وهمية بالكامل</div>' +
+    '</div></div>';
+}
+
+function prettyRes(s) {
+  if (!s) return '';
+  try { return JSON.stringify(JSON.parse(s), null, 2); } catch (e) { return String(s); }
+}
+function debugScreen() {
+  var list = S.debug;
+  var errCount = list.filter(function (e) { return e.err || e.status >= 400; }).length;
+  var body = list.length ? list.map(function (e, i) {
+    var open = (S.ui.dbgOpen && S.ui.dbgOpen[i] !== undefined) ? !!S.ui.dbgOpen[i] : (i === 0);
+    var st = e.status;
+    var cls = (st >= 400 || e.err) ? 's4' : 's2';
+    var t = new Date(e.ts);
+    return '<div class="dbg-item" data-act="dbg" data-v="' + i + '">' +
+      '<div><span class="m">' + esc(e.method) + '</span> ' + esc(String(e.url).replace(apiBase(), '')) +
+      ' <span class="' + cls + '">' + (st || 'ERR') + '</span> <span class="t">' + e.ms + 'ms · ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ':' + pad(t.getSeconds()) + '</span>' +
+      ' <span class="t">· ' + (open ? 'إخفاء' : 'عرض التفاصيل') + '</span></div>' +
+      (e.err ? '<div class="s4">' + esc(e.err) + '</div>' : '') +
+      (open ? ((e.req ? '<div class="t" style="margin-top:6px">REQUEST</div><pre>' + esc(JSON.stringify(e.req, null, 2)) + '</pre>' : '') +
+        (e.res ? '<div class="t" style="margin-top:6px">RESPONSE</div><pre>' + esc(prettyRes(e.res)) + '</pre>' : '')) : '') +
+      '</div>';
+  }).join('') : '<div class="dbg-empty">لا توجد استدعاءات بعد. سجّل الدخول في وضع «السيرفر الحقيقي» لتظهر هنا كل طلب وردّه الخام.</div>';
+
+  return '' +
+    '<div class="screen">' +
+    '<div class="appbar"><button class="icon-btn plain" data-go="#/profile">' + icon('back', 20) + '</button>' +
+    '<h1>لوحة التصحيح<span class="sub">' + list.length + ' استدعاء · ' + errCount + ' خطأ</span></h1>' +
+    '<button class="icon-btn" data-act="cleardbg">' + icon('x', 18) + '</button></div>' +
+    '<div class="body">' +
+    '<div class="banner info"><div>' + icon('bug', 18) + '</div><div>الحقول مستخرجة من الـ APK وقد تحتاج تصحيحًا بعد أول دخول حقيقي. اضغط على أي استدعاء لعرض جسم الطلب ورد السيرفر الخام.</div></div>' +
+    '<div class="dbg"><div class="dbg-h">' + icon('server', 16) + ' ' + esc(apiBase()) + '</div><div class="dbg-b">' + body + '</div></div>' +
+    '<div class="foot-note">تُحفظ آخر 30 استدعاء في هذا الجهاز فقط</div>' +
+    '</div></div>';
+}
+
+function changePasswordScreen() {
+  return '' +
+    '<div class="screen">' +
+    '<div class="appbar"><button class="icon-btn plain" data-go="#/profile">' + icon('back', 20) + '</button><h1>تغيير كلمة المرور</h1><span style="width:38px"></span></div>' +
+    '<div class="body">' +
+    (S.mode === 'live'
+      ? '<div class="banner info"><div>' + icon('shield', 18) + '</div><div>يُرسل الطلب إلى <span class="mono">/api/Login/ChangePassword</span> بكلمة المرور القديمة والجديدة.</div></div>'
+      : '<div class="banner warn"><div>' + icon('alert', 18) + '</div><div>أنت في الوضع التجريبي — لن تُرسل أي بيانات، وسيظهر نجاح وهمي.</div></div>') +
+    '<form id="chpwForm" class="card">' +
+    '<label class="field"><span>كلمة المرور الحالية</span><input id="op" type="password" placeholder="••••••••"></label>' +
+    '<label class="field"><span>كلمة المرور الجديدة</span><input id="np1" type="password" placeholder="••••••••"></label>' +
+    '<label class="field"><span>تأكيد كلمة المرور</span><input id="np2" type="password" placeholder="••••••••"></label>' +
+    '<div class="err" id="cpErr"></div>' +
+    '<button class="btn primary" type="submit" id="cpBtn">حفظ</button>' +
+    '</form></div></div>';
+}
+
+function navHTML(active) {
+  var u = unreadCount();
+  var items = [['home', 'الرئيسية', 'home'], ['requests', 'طلباتي', 'list'], ['notifications', 'الإشعارات', 'bell'], ['profile', 'حسابي', 'user']];
+  return '<div class="nav">' + items.map(function (it) {
+    return '<a href="#/' + it[0] + '" class="' + (active === it[0] ? 'on' : '') + '">' + icon(it[2], 22) +
+      (it[0] === 'notifications' && u ? '<span class="nav-badge">' + u + '</span>' : '') +
+      '<span>' + it[1] + '</span></a>';
+  }).join('') + '</div>';
+}
+
+
+/* ============================================================
+   الراوتر والأحداث
+   ============================================================ */
+
+function route() {
+  var h = (location.hash || '#/home').replace(/^#/, '');
+  var parts = h.split('/').filter(Boolean);
+  return { name: parts[0] || 'home', param: parts[1] || '' };
+}
+
+function render() {
+  var r = route();
+  var name = r.name;
+  var guard = ['login', 'activate', 'setpw'];
+  if (!S.session && guard.indexOf(name) < 0) { location.hash = '#/login'; return; }
+  if (S.session && (name === 'login')) { location.hash = '#/home'; return; }
+
+  var html = '', nav = '';
+  if (name === 'login') html = loginScreen();
+  else if (name === 'activate') html = activateScreen();
+  else if (name === 'setpw') html = setPasswordScreen();
+  else if (name === 'home') { html = homeScreen(); nav = navHTML('home'); }
+  else if (name === 'requests') { html = requestsScreen(); nav = navHTML('requests'); }
+  else if (name === 'request') { html = detailScreen(r.param); }
+  else if (name === 'new') { html = newRequestScreen(); }
+  else if (name === 'reports') { html = reportsScreen(); }
+  else if (name === 'notifications') { html = notificationsScreen(); nav = navHTML('notifications'); }
+  else if (name === 'profile') { html = profileScreen(); nav = navHTML('profile'); }
+  else if (name === 'chpw') { html = changePasswordScreen(); }
+  else if (name === 'debug') { html = debugScreen(); }
+  else { html = homeScreen(); nav = navHTML('home'); }
+
+  $('#app').innerHTML = html + nav;
+  window.scrollTo(0, 0);
+  afterRender(name, r.param);
+}
+
+function afterRender(name, param) {
+  if (S.mode !== 'live' || !S.session) return;
+  if (name === 'home') setTimeout(function () { loadHome(false); }, 0);
+  if (name === 'requests' || name === 'new') setTimeout(function () { loadRequests(false); }, 0);
+  if (name === 'notifications') setTimeout(function () { loadNotifications(false); }, 0);
+  if (name === 'reports') setTimeout(function () {
+    var r = repRange();
+    var key = r.from + '|' + r.to;
+    if (S.live.data.reportKey !== key || !S.live.data.report) {
+      S.live.data.reportKey = key;
+      S.live.data.report = S.live.data.report || null;
+      loadReport(r.from, r.to);
+    }
+    loadLeaves(false);
+  }, 0);
+  if (name === 'request') setTimeout(function () { loadRequests(false); }, 0);
+}
+
+/* ---------------- actions ---------------- */
+async function doLogin() {
+  var errEl = $('#loginErr');
+  var nid = ($('#nid').value || '').trim();
+  var pwd = $('#pwd').value || '';
+  errEl.textContent = '';
+  if (!/^\d{14}$/.test(nid)) { errEl.textContent = 'الرقم القومي لازم يكون 14 رقمًا'; return; }
+  if (pwd.length < 6) { errEl.textContent = 'كلمة المرور 6 أحرف على الأقل'; return; }
+
+  var btn = $('#loginBtn');
+  btn.disabled = true; btn.textContent = 'جارٍ الدخول…';
+  S.pending = { nid: nid };
+  try {
+    var r = await apiCall('POST', '/api/Login/Login', {
+      NationalID: nid, Password: pwd, IMEI: S.deviceId, deviceId: S.deviceId, Fcm_Token: ''
+    }, { auth: false });
+    var j = r.json || {};
+    var flat = unwrap(j) || {};
+    var token = get(j, 'accessToken', 'token', 'access_token') || get(flat, 'accessToken', 'token', 'access_token');
+    var needImei = /true|1/i.test(String(get(j, 'requiresImei') || get(flat, 'requiresImei') || ''));
+    var needPw = /true|1/i.test(String(get(j, 'requiresPasswordReset') || get(flat, 'requiresPasswordReset') || ''));
+
+    if (token) {
+      S.session = {
+        token: String(token),
+        empId: String(get(j, 'empId') || get(flat, 'empId') || ''),
+        empName: String(get(j, 'empName') || get(flat, 'empName') || ''),
+        identity: String(get(j, 'empIdentity') || get(flat, 'empIdentity') || nid),
+        at: Date.now()
+      };
+      S.live.data = {};
+      save();
+      location.hash = '#/home';
+      toast('تم تسجيل الدخول');
+      return;
+    }
+    if (needImei) { location.hash = '#/activate'; return; }
+    if (needPw) { location.hash = '#/setpw'; return; }
+    errEl.textContent = msgOf(j) || (okFlag(j) ? 'لم يصل توكن في الرد — راجع لوحة التصحيح' : 'بيانات الدخول غير صحيحة');
+  } catch (e) {
+    errEl.textContent = (String(e.message).indexOf('Failed to fetch') >= 0 || e.name === 'TypeError')
+      ? 'تعذّر الوصول للسيرفر (شبكة أو CORS)'
+      : (e.message || 'خطأ غير متوقع');
+  } finally {
+    btn.disabled = false; btn.textContent = 'دخول';
+  }
+}
+
+async function doImeiRequest() {
+  try {
+    var r = await apiCall('POST', '/api/Login/ChangeIMEIRequest', { newIMEI: S.deviceId, deviceId: S.deviceId }, { auth: false });
+    S.live.activationRaw = JSON.stringify(r.json || r.text, null, 2);
+    save(); render();
+    toast(msgOf(r.json) || 'تم إرسال طلب التفعيل');
+  } catch (e) {
+    S.live.activationRaw = 'ERROR: ' + (e.message || '') + (e.entry && e.entry.res ? '\n\n' + e.entry.res : '');
+    save(); render();
+    toast('فشل إرسال الطلب');
+  }
+}
+
+async function doSetPassword() {
+  var errEl = $('#pwErr');
+  var p1 = $('#np1').value || '', p2 = $('#np2').value || '';
+  errEl.textContent = '';
+  if (p1.length < 6) { errEl.textContent = 'كلمة المرور 6 أحرف على الأقل'; return; }
+  if (p1 !== p2) { errEl.textContent = 'كلمتا المرور غير متطابقتين'; return; }
+  try {
+    var r = await apiCall('POST', '/api/Login/SetFirstPassword', {
+      newPassword: p1, confirmPassword: p2, fcm_token: '', deviceId: S.deviceId
+    }, { auth: false });
+    toast(msgOf(r.json) || 'تم تعيين كلمة المرور');
+    location.hash = '#/login';
+  } catch (e) {
+    errEl.textContent = e.message || 'فشل تعيين كلمة المرور';
+  }
+}
+
+function doPunch(kind) {
+  if (S.ui.punching) return;
+  S.ui.punching = kind;
+  render();
+  setTimeout(function () {
+    S.ui.punching = null;
+    render();
+    liveAttend(kind);
+  }, 800);
+}
+
+async function doNewRequest() {
+  var type = S.ui.reqType;
+  var errEl = $('#reqErr');
+  errEl.textContent = '';
+  var from = $('#from') ? $('#from').value : '';
+  var to = $('#to') ? $('#to').value : from;
+  var reason = ($('#reason').value || '').trim();
+  if (!from) { errEl.textContent = 'اختر التاريخ'; return; }
+  if (type === 'leave' && to && to < from) { errEl.textContent = 'تاريخ النهاية قبل البداية'; return; }
+  if (!reason) { errEl.textContent = 'اكتب سبب الطلب'; return; }
+
+  var btn = $('#reqBtn');
+  btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
+  var path, body;
+  if (type === 'absence') {
+    path = '/api/AttendRequest/requestAbsence';
+    body = { absence_date: from, notes: reason, emp_id: empId() };
+  } else if (type === 'leave') {
+    path = '/api/AttendRequest/requestLeave';
+    body = { leave_type: $('#leaveType').value, leave_dates: (to && to !== from) ? (from + ' - ' + to) : from, notes: reason, attachment: '', emp_id: empId() };
+  } else {
+    path = '/api/AttendRequest/requestPermission';
+    body = { permission_date: from, permission_time: $('#permTime').value, permDurationInMinutes: parseInt($('#permDur').value, 10) || 60, notes: reason, emp_id: empId() };
+  }
+  try {
+    var r = await apiCall('POST', path, body);
+    toast(msgOf(r.json) || 'تم إرسال الطلب');
+    S.live.data.requests = null;
+    location.hash = '#/requests';
+    loadRequests(true);
+  } catch (e) {
+    errEl.textContent = e.message || 'فشل إرسال الطلب';
+  } finally {
+    btn.disabled = false; btn.textContent = 'إرسال الطلب';
+  }
+}
+
+async function markRead(id) {
+  var v = view();
+  var n = v.notifications.filter(function (x) { return String(x.id) === String(id); })[0];
+  if (n && n.seen) return;
+  try {
+    await apiCall('POST', '/api/Notifications/MarkNotificationAsRead', { id: id });
+  } catch (e) { toast('تعذّر تعليم الإشعار: ' + (e.message || '')); }
+  (S.live.data.notifications || []).forEach(function (x) { if (String(x.id) === String(id)) x.seen = true; });
+  save(); render();
+}
+
+async function markAllRead() {
+  var unread = (S.live.data.notifications || []).filter(function (n) { return !n.seen; });
+  for (var i = 0; i < unread.length; i++) {
+    try { await apiCall('POST', '/api/Notifications/MarkNotificationAsRead', { id: unread[i].id }); } catch (e) { }
+    unread[i].seen = true;
+  }
+  save(); render(); toast('تم تحديد الكل كمقروء');
+}
+
+async function doChangePassword() {
+  var errEl = $('#cpErr');
+  var op = $('#op').value || '', p1 = $('#np1').value || '', p2 = $('#np2').value || '';
+  errEl.textContent = '';
+  if (op.length < 6) { errEl.textContent = 'اكتب كلمة المرور الحالية'; return; }
+  if (p1.length < 6) { errEl.textContent = 'كلمة المرور الجديدة 6 أحرف على الأقل'; return; }
+  if (p1 !== p2) { errEl.textContent = 'كلمتا المرور غير متطابقتين'; return; }
+  var btn = $('#cpBtn'); btn.disabled = true; btn.textContent = 'جارٍ الحفظ…';
+  try {
+    var r = await apiEndpoint('changePassword', { oldPassword: op, newPassword: p1 });
+    toast(msgOf(r.json) || 'تم تغيير كلمة المرور');
+    location.hash = '#/profile';
+  } catch (e) {
+    errEl.textContent = e.message || 'فشل تغيير كلمة المرور';
+  } finally { btn.disabled = false; btn.textContent = 'حفظ'; }
+}
+
+async function doLogout() {
+  if (S.session && S.session.token) {
+    try { await apiCall('POST', '/api/Login/Logout', {}); } catch (e) { }
+  }
+  S.session = null;
+  S.live.data = {}; S.live.err = {};
+  save();
+  location.hash = '#/login';
+  render();
+  toast('تم تسجيل الخروج');
+}
+
+async function testConn() {
+  toast('جارٍ اختبار الاتصال…');
+  try {
+    var r = await apiCall('GET', '/', null, { auth: false });
+    toast('الاتصال يعمل — HTTP ' + r.status);
+  } catch (e) {
+    toast('تعذّر الاتصال: ' + (e.message || ''));
+  }
+  render();
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener('click', function (e) {
+  var go = e.target.closest ? e.target.closest('[data-go]') : null;
+  if (go) { e.preventDefault(); location.hash = go.getAttribute('data-go'); return; }
+
+  var b = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!b) return;
+  var act = b.getAttribute('data-act');
+  var val = b.getAttribute('data-v');
+
+  if (act === 'to-login') { location.hash = '#/login'; return; }
+  if (act === 'imei-request') { doImeiRequest(); return; }
+  if (act === 'tab') { S.ui.tab = val; save(); render(); return; }
+  if (act === 'range') { S.ui.range = val; save(); render(); return; }
+  if (act === 'notif') { S.ui.notif = val; save(); render(); return; }
+  if (act === 'rtype') { S.ui.reqType = val; save(); render(); return; }
+  if (act === 'reppreset') {
+    S.ui.repPreset = val; save();
+    if (val === 'custom') { var rr = repRange(); S.ui.repFrom = rr.from; S.ui.repTo = rr.to; }
+    S.live.data.report = null;
+    save(); render(); return;
+  }
+  if (act === 'repapply') {
+    S.ui.repFrom = $('#repFrom').value; S.ui.repTo = $('#repTo').value;
+    S.live.data.report = null; save(); render(); return;
+  }
+  if (act === 'punch') { doPunch(b.getAttribute('data-kind')); return; }
+  if (act === 'read') { markRead(val); return; }
+  if (act === 'readall') { markAllRead(); return; }
+  if (act === 'logout') { doLogout(); return; }
+  if (act === 'save-base') {
+    var u = ($('#baseUrl').value || '').trim().replace(/\/+$/, '');
+    if (!/^https?:\/\//.test(u)) u = 'https://' + u;
+    S.baseUrl = u; save(); render(); toast('تم حفظ العنوان');
+    return;
+  }
+  if (act === 'test-conn') { testConn(); return; }
+  if (act === 'cleardbg') { S.debug = []; save(); render(); return; }
+  if (act === 'dbg') {
+    var k = parseInt(val, 10);
+    if (!S.ui.dbgOpen || typeof S.ui.dbgOpen !== 'object') S.ui.dbgOpen = {};
+    S.ui.dbgOpen[k] = !(S.ui.dbgOpen[k] !== undefined ? S.ui.dbgOpen[k] : (k === 0));
+    save(); render(); return;
+  }
+  if (act === 'raw') {
+    S.ui.rawOpen[val] = !S.ui.rawOpen[val]; save(); render(); return;
+  }
 });
-$("clearConfigBtn").addEventListener("click", () => {
-  baseUrlInput.value = ""; tokenInput.value = "";
-  localStorage.removeItem("fls_base_url");
-  localStorage.removeItem("fls_token");
-  showToast("Configuration cleared");
+
+document.addEventListener('submit', function (e) {
+  var f = e.target;
+  if (f.id === 'loginForm') { e.preventDefault(); doLogin(); }
+  else if (f.id === 'pwForm') { e.preventDefault(); doSetPassword(); }
+  else if (f.id === 'reqForm') { e.preventDefault(); doNewRequest(); }
+  else if (f.id === 'chpwForm') { e.preventDefault(); doChangePassword(); }
 });
+
+window.addEventListener('hashchange', render);
+
+/* init */
+if (!location.hash) location.hash = S.session ? '#/home' : '#/login';
+render();
+
 </script>
 </body>
 </html>
