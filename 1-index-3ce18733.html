@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FLS HR - API Endpoints Tester</title>
+  <style>
+    :root{
+      --primary:#4f46e5; --primary-dark:#4338ca; --success:#10b981;
+      --danger:#ef4444; --gray-50:#f9fafb; --gray-100:#f3f4f6;
+      --gray-200:#e5e7eb; --gray-600:#4b5563; --gray-700:#374151;
+      --gray-900:#111827; --bg:#f5f7fa; --border:#e5e7eb;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+         background:var(--bg);color:var(--gray-900);min-height:100vh}
+
+    /* ===== Login ===== */
+    .login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);padding:20px}
+    .login-card{background:#fff;border-radius:16px;padding:40px;width:100%;max-width:420px;
+      box-shadow:0 20px 60px rgba(0,0,0,.3)}
+    .login-card h1{text-align:center;color:var(--primary);margin-bottom:8px;font-size:28px}
+    .login-card p{text-align:center;color:var(--gray-600);margin-bottom:30px}
+    .tabs{display:flex;gap:8px;margin-bottom:20px;background:var(--gray-100);padding:4px;border-radius:8px}
+    .tab{flex:1;padding:10px;text-align:center;border:none;background:transparent;cursor:pointer;
+      border-radius:6px;font-weight:500;color:var(--gray-600);transition:.2s}
+    .tab.active{background:#fff;color:var(--primary);box-shadow:0 2px 4px rgba(0,0,0,.1)}
+    .form-group{margin-bottom:16px}
+    .form-group label{display:block;margin-bottom:6px;color:var(--gray-700);font-size:14px;font-weight:500}
+    .form-group input{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px}
+    .form-group input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+    .btn{padding:12px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;
+      cursor:pointer;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    .btn-primary{background:var(--primary);color:#fff;width:100%}
+    .btn-primary:hover{background:var(--primary-dark)}
+    .btn-primary:disabled{opacity:.6;cursor:not-allowed}
+    .btn-secondary{background:var(--gray-100);color:var(--gray-700)}
+    .btn-secondary:hover{background:var(--gray-200)}
+    .btn-success{background:var(--success);color:#fff}
+    .btn-sm{padding:8px 14px;font-size:13px}
+    .error-msg{color:var(--danger);font-size:13px;margin-top:10px;padding:10px;
+      background:#fef2f2;border-radius:6px;display:none}
+    .hidden{display:none!important}
+
+    /* ===== App ===== */
+    .header{background:#fff;padding:16px 24px;display:flex;align-items:center;
+      justify-content:space-between;box-shadow:0 1px 3px rgba(0,0,0,.1);
+      position:sticky;top:0;z-index:100}
+    .logo{font-size:20px;font-weight:700;color:var(--primary)}
+    .logo span{color:var(--gray-600);font-weight:400;font-size:14px;margin-right:8px}
+    .user-info{display:flex;align-items:center;gap:12px;font-size:14px}
+    .container{display:flex;min-height:calc(100vh - 65px)}
+
+    .sidebar{width:280px;background:#fff;border-left:1px solid var(--border);
+      padding:20px;overflow-y:auto;flex-shrink:0}
+    .sidebar h3{font-size:12px;text-transform:uppercase;color:var(--gray-600);
+      margin:20px 0 10px;letter-spacing:.5px}
+    .sidebar h3:first-child{margin-top:0}
+    .sidebar label{display:block;font-size:13px;color:var(--gray-700);margin:10px 0 4px;font-weight:500}
+    .sidebar input,.sidebar textarea{width:100%;padding:8px 10px;border:1px solid var(--border);
+      border-radius:6px;font-size:13px;font-family:monospace;margin-bottom:8px}
+    .sidebar textarea{min-height:60px;resize:vertical}
+
+    .categories-nav{display:flex;flex-direction:column;gap:4px}
+    .category-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;
+      background:transparent;border:none;border-radius:8px;cursor:pointer;
+      text-align:right;font-size:14px;color:var(--gray-700);transition:.2s}
+    .category-btn:hover{background:var(--gray-100)}
+    .category-btn.active{background:var(--primary);color:#fff}
+    .category-btn .count{margin-right:auto;font-size:11px;padding:2px 8px;
+      border-radius:10px;background:var(--gray-100);color:var(--gray-600)}
+    .category-btn.active .count{background:rgba(255,255,255,.2);color:#fff}
+
+    .main-content{flex:1;padding:24px;overflow-y:auto}
+    .section-title{font-size:24px;margin-bottom:20px;color:var(--gray-900);
+      display:flex;align-items:center;gap:12px}
+
+    .endpoint-card{background:#fff;border-radius:12px;margin-bottom:12px;
+      border:1px solid var(--border);overflow:hidden;transition:box-shadow .2s}
+    .endpoint-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.06)}
+    .endpoint-header{padding:16px 20px;display:flex;align-items:center;gap:12px;
+      cursor:pointer;user-select:none}
+    .method-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:.5px}
+    .method-POST{background:#fef3c7;color:#92400e}
+    .method-GET{background:#dbeafe;color:#1e40af}
+    .endpoint-name{font-weight:600;font-family:monospace;font-size:14px;color:var(--gray-900)}
+    .endpoint-path{color:var(--gray-600);font-size:12px;font-family:monospace;margin-right:auto}
+    .expand-icon{transition:transform .2s;color:var(--gray-600)}
+    .endpoint-card.expanded .expand-icon{transform:rotate(180deg)}
+    .endpoint-body{padding:0 20px;max-height:0;overflow:hidden;transition:.3s}
+    .endpoint-card.expanded .endpoint-body{padding:0 20px 20px;max-height:2000px}
+    .endpoint-body label{display:block;font-size:13px;color:var(--gray-700);
+      margin:12px 0 6px;font-weight:500}
+    .endpoint-body textarea{width:100%;padding:10px 12px;border:1px solid var(--border);
+      border-radius:8px;font-family:monospace;font-size:13px;min-height:80px;
+      resize:vertical;direction:ltr;text-align:left}
+    .endpoint-actions{display:flex;gap:8px;margin-top:12px}
+    .response-panel{margin-top:12px;background:var(--gray-50);border:1px solid var(--border);
+      border-radius:8px;padding:12px;font-family:monospace;font-size:12px;
+      max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-all;
+      direction:ltr;text-align:left;display:none}
+    .response-panel.visible{display:block}
+    .response-panel.success{background:#f0fdf4;border-color:#bbf7d0}
+    .response-panel.error{background:#fef2f2;border-color:#fecaca}
+    .status-line{display:flex;gap:12px;font-size:12px;margin-bottom:8px;
+      padding-bottom:8px;border-bottom:1px solid var(--border)}
+    .status-code{font-weight:700}
+
+    .toast{position:fixed;bottom:20px;left:20px;padding:12px 20px;border-radius:8px;
+      color:#fff;font-weight:500;z-index:1000;display:none}
+    .toast.show{display:block;animation:slideIn .3s}
+    .toast.success{background:var(--success)}
+    .toast.error{background:var(--danger)}
+    @keyframes slideIn{from{transform:translateX(-100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+    @media(max-width:768px){
+      .container{flex-direction:column}
+      .sidebar{width:100%;border-left:none;border-bottom:1px solid var(--border)}
+      .login-card{padding:24px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== Login Screen ===== -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <h1>FLS HR</h1>
+    <p>API Endpoints Tester</p>
+    <div class="tabs">
+      <button class="tab active" data-tab="email">Email</button>
+      <button class="tab" data-tab="phone">Phone OTP</button>
+      <button class="tab" data-tab="skip">Skip</button>
+    </div>
+    <div id="tab-email">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary" id="emailLoginBtn">Sign In</button>
+    </div>
+    <div id="tab-phone" class="hidden">
+      <div class="form-group">
+        <label>Phone (with country code)</label>
+        <input type="tel" id="loginPhone" placeholder="+201234567890">
+      </div>
+      <div id="recaptcha-container"></div>
+      <div class="form-group hidden" id="otpGroup">
+        <label>OTP Code</label>
+        <input type="text" id="otpCode" placeholder="123456">
+      </div>
+      <button class="btn btn-primary" id="sendOtpBtn">Send OTP</button>
+      <button class="btn btn-success hidden" id="verifyOtpBtn" style="width:100%;margin-top:8px;">Verify OTP</button>
+    </div>
+    <div id="tab-skip" class="hidden">
+      <p style="text-align:center;color:#666;margin-bottom:20px;">
+        Continue without Firebase auth — you can still test all endpoints.
+      </p>
+      <button class="btn btn-primary" id="skipBtn">Continue as Guest</button>
+    </div>
+    <div id="loginError" class="error-msg"></div>
+  </div>
+</div>
+
+<!-- ===== Main App ===== -->
+<div id="mainApp" class="hidden">
+  <header class="header">
+    <div class="logo">FLS HR <span>API Tester</span></div>
+    <div class="user-info">
+      <span id="userEmail"></span>
+      <button class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
+    </div>
+  </header>
+  <div class="container">
+    <aside class="sidebar">
+      <h3>Configuration</h3>
+      <label>Base URL</label>
+      <input id="baseUrl" placeholder="https://your-api.com">
+      <label>Bearer Token</label>
+      <textarea id="authToken" placeholder="Paste token from Login endpoint..."></textarea>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-secondary btn-sm" id="saveConfigBtn" style="flex:1;">Save</button>
+        <button class="btn btn-secondary btn-sm" id="clearConfigBtn" style="flex:1;">Clear</button>
+      </div>
+      <h3>Categories</h3>
+      <nav class="categories-nav" id="categoriesNav"></nav>
+    </aside>
+    <main class="main-content">
+      <div id="endpointsContainer"></div>
+    </main>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script type="module">
+// ============ Firebase ============
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, signInWithPhoneNumber,
+  RecaptchaVerifier, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBVbWPUYhEH6IbYUEAp7PYOnCKGcmdVLHI",
+  authDomain: "fls-hr.firebaseapp.com",
+  projectId: "fls-hr",
+  storageBucket: "fls-hr.firebasestorage.app",
+  messagingSenderId: "986495272072",
+  appId: "1:986495272072:android:ebc2cb8b5c3dc5f2a04b3d"
+};
+
+let auth = null;
+try {
+  const fbApp = initializeApp(firebaseConfig);
+  auth = getAuth(fbApp);
+} catch (e) {
+  console.warn("Firebase init error:", e);
+}
+
+// ============ Endpoints Data ============
+const endpointsData = {
+  auth: {
+    title: "تسجيل الدخول", icon: "🔐",
+    endpoints: [
+      { name: "Login", path: "/Login", method: "POST",
+        body: '{\n  "username": "",\n  "password": ""\n}' },
+      { name: "Logout", path: "/Logout", method: "POST" },
+      { name: "ChangePassword", path: "/ChangePassword", method: "POST",
+        body: '{\n  "oldPassword": "",\n  "newPassword": ""\n}' },
+      { name: "ChangePasswordWithOTP", path: "/ChangePasswordWithOTP", method: "POST",
+        body: '{\n  "phone": "",\n  "otp": "",\n  "newPassword": ""\n}' },
+      { name: "ForgetPassword", path: "/ForgetPassword", method: "POST",
+        body: '{\n  "phone": ""\n}' },
+      { name: "SetFirstPassword", path: "/SetFirstPassword", method: "POST",
+        body: '{\n  "password": ""\n}' },
+      { name: "UpdateToken", path: "/UpdateToken", method: "POST",
+        body: '{\n  "token": ""\n}' },
+      { name: "ChangeIMEIRequest", path: "/ChangeIMEIRequest", method: "POST",
+        body: '{\n  "imei": ""\n}' }
+    ]
+  },
+  attendance: {
+    title: "الحضور والانصراف", icon: "🕐",
+    endpoints: [
+      { name: "emp_attend", path: "/emp_attend", method: "POST" },
+      { name: "emp_dismiss", path: "/emp_dismiss", method: "POST" },
+      { name: "emp_start_permission", path: "/emp_start_permission", method: "POST",
+        body: '{\n  "reason": ""\n}' },
+      { name: "emp_end_permission", path: "/emp_end_permission", method: "POST" },
+      { name: "GetEmpAccountInfo", path: "/GetEmpAccountInfo", method: "GET" },
+      { name: "EmpAccountMonthSummary", path: "/EmpAccountMonthSummary", method: "GET" },
+      { name: "CurrentMonthAttend", path: "/CurrentMonthAttend", method: "GET" },
+      { name: "Emp_Assigned_Shifts", path: "/Emp_Assigned_Shifts", method: "GET" },
+      { name: "EmpShift_inDate", path: "/EmpShift_inDate", method: "POST",
+        body: '{\n  "date": ""\n}' },
+      { name: "FixedAttendanceReport", path: "/FixedAttendanceReport", method: "POST",
+        body: '{\n  "fromDate": "",\n  "toDate": ""\n}' },
+      { name: "FlexAttendanceReport", path: "/FlexAttendanceReport", method: "POST",
+        body: '{\n  "fromDate": "",\n  "toDate": ""\n}' },
+      { name: "All_Buttons_Home", path: "/All_Buttons_Home", method: "GET" }
+    ]
+  },
+  requests: {
+    title: "الطلبات", icon: "📋",
+    endpoints: [
+      { name: "requestAbsence", path: "/requestAbsence", method: "POST",
+        body: '{\n  "date": "",\n  "reason": ""\n}' },
+      { name: "requestLeave", path: "/requestLeave", method: "POST",
+        body: '{\n  "fromDate": "",\n  "toDate": "",\n  "type": ""\n}' },
+      { name: "requestPermission", path: "/requestPermission", method: "POST",
+        body: '{\n  "date": "",\n  "fromTime": "",\n  "toTime": "",\n  "reason": ""\n}' },
+      { name: "AddShift", path: "/AddShift", method: "POST",
+        body: '{\n  "date": "",\n  "shiftId": ""\n}' },
+      { name: "AddHours", path: "/AddHours", method: "POST",
+        body: '{\n  "date": "",\n  "hours": 0,\n  "reason": ""\n}' },
+      { name: "UpdateAttend", path: "/UpdateAttend", method: "POST",
+        body: '{\n  "date": "",\n  "time": ""\n}' },
+      { name: "UpdateDismiss", path: "/UpdateDismiss", method: "POST",
+        body: '{\n  "date": "",\n  "time": ""\n}' },
+      { name: "UpdateHours", path: "/UpdateHours", method: "POST",
+        body: '{\n  "id": "",\n  "hours": 0\n}' },
+      { name: "ForgetDismiss", path: "/ForgetDismiss", method: "POST",
+        body: '{\n  "date": ""\n}' },
+      { name: "MyFixedRequests", path: "/MyFixedRequests", method: "GET" },
+      { name: "MyFlexbleRequests", path: "/MyFlexbleRequests", method: "GET" },
+      { name: "RequestsDetails", path: "/RequestsDetails", method: "POST",
+        body: '{\n  "requestId": ""\n}' },
+      { name: "RequestsStatusFilter", path: "/RequestsStatusFilter", method: "POST",
+        body: '{\n  "status": ""\n}' },
+      { name: "FixedRequestsTypesFilter", path: "/FixedRequestsTypesFilter", method: "GET" },
+      { name: "FlexbleRequestsTypesFilter", path: "/FlexbleRequestsTypesFilter", method: "GET" },
+      { name: "FixedShiftByDate", path: "/FixedShiftByDate", method: "POST",
+        body: '{\n  "date": ""\n}' },
+      { name: "FlexShiftByDate", path: "/FlexShiftByDate", method: "POST",
+        body: '{\n  "date": ""\n}' },
+      { name: "AllLeaves", path: "/AllLeaves", method: "GET" },
+      { name: "EmpAllLeavesBalance", path: "/EmpAllLeavesBalance", method: "GET" },
+      { name: "EmpTodayPermissionsLog", path: "/EmpTodayPermissionsLog", method: "GET" }
+    ]
+  },
+  notifications: {
+    title: "الإشعارات", icon: "🔔",
+    endpoints: [
+      { name: "FixedNotifications", path: "/FixedNotifications", method: "GET" },
+      { name: "FlexbleNotifications", path: "/FlexbleNotifications", method: "GET" },
+      { name: "NotificationsCount", path: "/NotificationsCount", method: "GET" },
+      { name: "NotificationsStatus", path: "/NotificationsStatus", method: "POST",
+        body: '{\n  "status": ""\n}' },
+      { name: "NotificationsFixedRequestTypes", path: "/NotificationsFixedRequestTypes", method: "GET" },
+      { name: "NotificationsFlexableRequestTypes", path: "/NotificationsFlexableRequestTypes", method: "GET" },
+      { name: "MarkNotificationAsRead", path: "/MarkNotificationAsRead", method: "POST",
+        body: '{\n  "notificationId": ""\n}' }
+    ]
+  }
+};
+
+// ============ State ============
+let activeCategory = "auth";
+let isGuest = false;
+
+// ============ Helpers ============
+const $ = id => document.getElementById(id);
+function showToast(msg, type = "success") {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast show " + type;
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+function showLoginError(msg) {
+  const e = $("loginError");
+  e.textContent = msg; e.style.display = "block";
+}
+function showApp(label) {
+  $("loginScreen").style.display = "none";
+  $("mainApp").classList.remove("hidden");
+  $("userEmail").textContent = label || "";
+  renderCategories();
+  renderEndpoints(activeCategory);
+}
+function showLogin() {
+  $("loginScreen").style.display = "flex";
+  $("mainApp").classList.add("hidden");
+}
+function escapeHtml(s) {
+  const d = document.createElement("div");
+  d.textContent = s; return d.innerHTML;
+}
+
+// ============ Login Tabs ============
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    ["email","phone","skip"].forEach(t =>
+      $("tab-" + t).classList.add("hidden"));
+    $("tab-" + tab.dataset.tab).classList.remove("hidden");
+    $("loginError").style.display = "none";
+  });
+});
+
+$("emailLoginBtn").addEventListener("click", async () => {
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+  if (!email || !password) return showLoginError("Please enter email and password");
+  if (!auth) return showLoginError("Firebase auth not available. Use Skip option.");
+  const btn = $("emailLoginBtn");
+  btn.disabled = true; btn.textContent = "Signing in...";
+  try { await signInWithEmailAndPassword(auth, email, password); }
+  catch (e) { showLoginError(e.message); }
+  finally { btn.disabled = false; btn.textContent = "Sign In"; }
+});
+
+let confirmationResult = null;
+let recaptchaVerifier = null;
+
+$("sendOtpBtn").addEventListener("click", async () => {
+  const phone = $("loginPhone").value.trim();
+  if (!phone) return showLoginError("Please enter phone number");
+  if (!auth) return showLoginError("Firebase auth not available. Use Skip option.");
+  try {
+    if (!recaptchaVerifier) {
+      recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "normal" });
+    }
+    confirmationResult = await signInWithPhoneNumber(auth, phone, recaptchaVerifier);
+    $("otpGroup").classList.remove("hidden");
+    $("verifyOtpBtn").classList.remove("hidden");
+    $("sendOtpBtn").textContent = "Resend OTP";
+    showToast("OTP sent successfully");
+  } catch (e) { showLoginError(e.message); }
+});
+
+$("verifyOtpBtn").addEventListener("click", async () => {
+  const code = $("otpCode").value.trim();
+  if (!code || !confirmationResult) return showLoginError("Enter OTP code");
+  try { await confirmationResult.confirm(code); }
+  catch (e) { showLoginError(e.message); }
+});
+
+$("skipBtn").addEventListener("click", () => { isGuest = true; showApp("Guest Mode"); });
+
+$("logoutBtn").addEventListener("click", async () => {
+  if (auth && !isGuest) { try { await signOut(auth); } catch(e) {} }
+  else { isGuest = false; showLogin(); }
+});
+
+if (auth) {
+  onAuthStateChanged(auth, user => {
+    if (user) showApp(user.email || user.phoneNumber || "User");
+    else if (!isGuest) showLogin();
+  });
+}
+
+// ============ Categories ============
+function renderCategories() {
+  const nav = $("categoriesNav");
+  nav.innerHTML = "";
+  Object.entries(endpointsData).forEach(([key, cat]) => {
+    const btn = document.createElement("button");
+    btn.className = "category-btn" + (key === activeCategory ? " active" : "");
+    btn.innerHTML = `<span>${cat.icon}</span><span>${cat.title}</span><span class="count">${cat.endpoints.length}</span>`;
+    btn.addEventListener("click", () => {
+      activeCategory = key;
+      renderCategories();
+      renderEndpoints(key);
+    });
+    nav.appendChild(btn);
+  });
+}
+
+// ============ Endpoints ============
+function renderEndpoints(categoryKey) {
+  const container = $("endpointsContainer");
+  const cat = endpointsData[categoryKey];
+  container.innerHTML = `<h2 class="section-title">${cat.icon} ${cat.title}</h2>`;
+
+  cat.endpoints.forEach(ep => {
+    const card = document.createElement("div");
+    card.className = "endpoint-card";
+    card.innerHTML = `
+      <div class="endpoint-header">
+        <span class="method-badge method-${ep.method}">${ep.method}</span>
+        <span class="endpoint-name">${ep.name}</span>
+        <span class="endpoint-path">${ep.path}</span>
+        <svg class="expand-icon" width="16" height="16" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </div>
+      <div class="endpoint-body">
+        <label>Request Body (JSON)</label>
+        <textarea class="body-input" ${ep.method === "GET"
+          ? "disabled placeholder='GET request has no body'"
+          : ""}>${ep.body || ""}</textarea>
+        <div class="endpoint-actions">
+          <button class="btn btn-primary btn-sm send-btn">Send Request</button>
+          <button class="btn btn-secondary btn-sm copy-btn">Copy cURL</button>
+        </div>
+        <div class="response-panel"></div>
+      </div>`;
+
+    card.querySelector(".endpoint-header")
+      .addEventListener("click", () => card.classList.toggle("expanded"));
+
+    const bodyInput = card.querySelector(".body-input");
+    const panel = card.querySelector(".response-panel");
+    const sendBtn = card.querySelector(".send-btn");
+    const copyBtn = card.querySelector(".copy-btn");
+
+    sendBtn.addEventListener("click", async e => {
+      e.stopPropagation();
+      await sendRequest(ep, bodyInput, panel, sendBtn);
+    });
+    copyBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      copyCurl(ep, bodyInput);
+    });
+
+    container.appendChild(card);
+  });
+}
+
+async function sendRequest(ep, bodyInput, panel, sendBtn) {
+  const baseUrl = $("baseUrl").value.trim().replace(/\/$/, "");
+  const token = $("authToken").value.trim();
+  if (!baseUrl) return showToast("Please set Base URL in sidebar", "error");
+
+  const url = baseUrl + ep.path;
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers["Authorization"] = "Bearer " + token;
+
+  const opts = { method: ep.method, headers };
+  if (ep.method === "POST" && bodyInput.value.trim()) {
+    try { JSON.parse(bodyInput.value); opts.body = bodyInput.value; }
+    catch { return showToast("Invalid JSON body", "error"); }
+  }
+
+  sendBtn.disabled = true; sendBtn.textContent = "Sending...";
+  panel.className = "response-panel visible";
+  panel.textContent = "Loading...";
+
+  const t0 = performance.now();
+  try {
+    const res = await fetch(url, opts);
+    const elapsed = Math.round(performance.now() - t0);
+    const text = await res.text();
+    let pretty = text;
+    try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch {}
+    panel.className = "response-panel visible " + (res.ok ? "success" : "error");
+    panel.innerHTML = `<div class="status-line">
+        <span class="status-code">${res.status} ${res.statusText}</span>
+        <span>${elapsed}ms</span>
+      </div>${escapeHtml(pretty)}`;
+  } catch (err) {
+    panel.className = "response-panel visible error";
+    panel.innerHTML = `<div class="status-line"><span class="status-code">Error</span></div>` +
+      escapeHtml(err.message + "\n\nNote: If CORS error, the API must allow this origin.");
+  } finally {
+    sendBtn.disabled = false; sendBtn.textContent = "Send Request";
+  }
+}
+
+function copyCurl(ep, bodyInput) {
+  const baseUrl = $("baseUrl").value.trim().replace(/\/$/, "") || "https://your-api.com";
+  const token = $("authToken").value.trim();
+  let c = `curl -X ${ep.method} "${baseUrl}${ep.path}" \\\n  -H "Content-Type: application/json"`;
+  if (token) c += ` \\\n  -H "Authorization: Bearer ${token}"`;
+  if (ep.method === "POST" && bodyInput.value.trim())
+    c += ` \\\n  -d '${bodyInput.value.replace(/'/g, "'\\''")}'`;
+  navigator.clipboard.writeText(c).then(
+    () => showToast("cURL copied"),
+    () => showToast("Copy failed", "error")
+  );
+}
+
+// ============ Config persistence ============
+const baseUrlInput = $("baseUrl");
+const tokenInput = $("authToken");
+baseUrlInput.value = localStorage.getItem("fls_base_url") || "";
+tokenInput.value  = localStorage.getItem("fls_token") || "";
+
+$("saveConfigBtn").addEventListener("click", () => {
+  localStorage.setItem("fls_base_url", baseUrlInput.value);
+  localStorage.setItem("fls_token", tokenInput.value);
+  showToast("Configuration saved");
+});
+$("clearConfigBtn").addEventListener("click", () => {
+  baseUrlInput.value = ""; tokenInput.value = "";
+  localStorage.removeItem("fls_base_url");
+  localStorage.removeItem("fls_token");
+  showToast("Configuration cleared");
+});
+</script>
+</body>
+</html>
