@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E7C6B">
+<title>FLS HR — API Tester</title>
+<style>
+:root{
+  --bg:#F3F6F8; --card:#FFFFFF; --ink:#0E1B2A; --muted:#64748B; --faint:#94A3B8;
+  --line:#E4EAF0; --brand:#0E7C6B; --brand2:#12A48C; --brand-soft:#E4F4F0;
+  --amber:#B45309; --amber-soft:#FEF3C7; --red:#B42318; --red-soft:#FEE4E2;
+  --green:#067647; --green-soft:#DCFAE6; --blue:#1D4ED8; --blue-soft:#E0E9FF;
+  --code-bg:#0B1220; --code-ink:#E6EDF6;
+  --radius:16px; --shadow:0 1px 2px rgba(16,24,40,.05), 0 12px 28px -20px rgba(16,24,40,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.6;
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+[hidden]{display:none !important}
+
+/* ---------- shared controls ---------- */
+.field{display:block;margin-bottom:14px}
+.field>span.lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.input,textarea.input{
+  width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;
+  outline:none;transition:border-color .15s, box-shadow .15s;
+}
+.input:focus,textarea.input:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(18,164,140,.16)}
+.input[disabled],textarea.input[disabled]{background:#F7F9FB;color:var(--faint);cursor:not-allowed}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:11px 16px;border-radius:12px;border:1px solid transparent;font-weight:700;
+  background:var(--brand);color:#fff;transition:filter .15s, transform .05s;white-space:nowrap;
+}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.6;cursor:progress}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{background:#F7F9FB;filter:none}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn.wide{width:100%}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.02em}
+.badge.get{background:var(--blue-soft);color:var(--blue)}
+.badge.post{background:var(--amber-soft);color:var(--amber)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:12.5px;font-weight:700}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.65}
+.err{background:var(--red-soft);color:#7A271A;border:1px solid #FBD5D2;border-radius:12px;padding:10px 12px;font-size:13px;white-space:pre-wrap;word-break:break-word;margin:10px 0 0}
+.ok{background:var(--green-soft);color:#05603A;border:1px solid #ABEFC6;border-radius:12px;padding:10px 12px;font-size:13px;word-break:break-word}
+.warn{background:var(--amber-soft);color:#7A4D0A;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7}
+</style>
+<style>
+/* ---------- login ---------- */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px 14px;
+  background:radial-gradient(1100px 460px at 80% -10%, #DFF3EE 0%, transparent 60%), var(--bg)}
+.login-card{width:100%;max-width:470px;background:var(--card);border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 24px 60px -34px rgba(16,24,40,.45);padding:22px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(150deg,var(--brand2),var(--brand));
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 8px 18px -10px rgba(14,124,107,.9)}
+.brand h1{font-size:18px;margin:0;letter-spacing:-.2px}
+.brand p{margin:0;font-size:12.5px;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:#EEF2F5;padding:4px;border-radius:13px;margin:18px 0 16px}
+.tabs button{border:0;background:transparent;padding:9px 4px;border-radius:10px;font-weight:700;font-size:13px;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.tabpanel{animation:fade .18s ease}
+@keyframes fade{from{opacity:.4}to{opacity:1}}
+.login-foot{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.recaptcha-slot{margin:10px 0;min-height:0}
+</style>
+<style>
+/* ---------- app shell ---------- */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px}
+.topbar .t-title{font-weight:800;font-size:15px;letter-spacing:-.2px}
+.topbar .spacer{flex:1}
+.layout{max-width:1440px;margin:0 auto;padding:16px;display:grid;grid-template-columns:310px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:960px){.layout{grid-template-columns:1fr;padding:12px}}
+.sidebar{position:sticky;top:66px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:960px){.sidebar{position:static}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+.panel h2{font-size:13px;margin:0 0 10px;color:var(--muted);font-weight:800;letter-spacing:.02em}
+.catnav{display:flex;flex-direction:column;gap:6px}
+.catnav button{display:flex;align-items:center;gap:9px;width:100%;text-align:right;padding:9px 11px;border-radius:11px;
+  border:1px solid transparent;background:#F7F9FB;font-weight:700;font-size:13.5px;color:var(--ink)}
+.catnav button:hover{background:var(--brand-soft);border-color:#C9E9E2}
+.catnav .count{margin-inline-start:auto;background:#fff;border:1px solid var(--line);color:var(--muted);
+  font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:999px}
+.catnav .total{background:#fff;border:1px dashed var(--line);border-radius:11px;padding:8px 11px;font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;font-weight:700}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.content{display:flex;flex-direction:column;gap:16px;min-width:0}
+.banner{display:flex;gap:10px;align-items:flex-start}
+.section{display:flex;flex-direction:column;gap:10px;scroll-margin-top:70px}
+.section>h2{font-size:14px;margin:6px 2px 0;display:flex;align-items:center;gap:8px}
+.section>h2 .count{font-size:11.5px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-weight:800}
+
+/* ---------- endpoint card ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.card.open{border-color:#BFE3DA;box-shadow:0 1px 2px rgba(16,24,40,.05),0 18px 40px -30px rgba(14,124,107,.6)}
+.card-hd{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:12px 14px;text-align:right}
+.card-hd:hover{background:#FAFCFD}
+.card-hd .name{font-weight:700;font-size:14px;line-height:1.35}
+.card-hd .path{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;word-break:break-all}
+.card-hd .grow{flex:1;min-width:0}
+.caret{color:var(--faint);font-size:12px;transition:transform .18s;flex:0 0 auto}
+.card.open .caret{transform:rotate(-180deg)}
+.card-bd{padding:0 14px 14px;border-top:1px solid var(--line)}
+.card-bd .lblrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 6px}
+.card-bd .lblrow span{font-size:12px;font-weight:800;color:var(--muted)}
+textarea.req{min-height:120px;resize:vertical;line-height:1.55;font-size:12.5px;tab-size:2}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.toggle{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:700;
+  background:#F7F9FB;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
+.toggle input{accent-color:var(--brand);width:15px;height:15px;margin:0}
+.resp{margin-top:12px;border:1px solid #1B2740;border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.resp-hd{display:flex;align-items:center;gap:8px;padding:8px 11px;background:#111B2E;border-bottom:1px solid #1B2740;flex-wrap:wrap}
+.resp-hd .pill{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:#1E2B45;color:#C7D2E4}
+.resp-hd .pill.s2{background:#0C3B2A;color:#7BE3B4}
+.resp-hd .pill.s3{background:#3B2A0C;color:#F4C97B}
+.resp-hd .pill.s4{background:#3B1414;color:#F7A6A0}
+.resp-hd .pill.s0{background:#2A1A3B;color:#CDA9F2}
+.resp pre{margin:0;padding:12px;color:var(--code-ink);font-size:12px;line-height:1.55;max-height:400px;overflow:auto;
+  white-space:pre-wrap;word-break:break-word;direction:ltr;text-align:left;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace}
+.hist{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+.hist .item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;background:#F7F9FB;font-size:11.5px}
+.hist .item .st{font-weight:800}
+.hist .item .p{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.hist .item button{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font-size:11px}
+.hist details{background:#F7F9FB;border-radius:10px;padding:6px 9px;font-size:11.5px}
+.hist summary{cursor:pointer;display:flex;gap:8px;align-items:center;list-style:none}
+.hist summary::-webkit-details-marker{display:none}
+.hist pre{margin:6px 0 0;padding:8px;background:var(--code-bg);color:var(--code-ink);border-radius:8px;max-height:200px;overflow:auto;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word}
+.toast{position:fixed;inset-inline:0;bottom:18px;margin:0 auto;width:max-content;max-width:90vw;background:#0E1B2A;color:#fff;
+  padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 12px 30px -12px rgba(0,0,0,.6);z-index:99;opacity:0;transform:translateY(8px);transition:.2s}
+.toast.show{opacity:1;transform:translateY(0)}
+@media (max-width:600px){
+  .card-hd{padding:11px}
+  .card-bd{padding:0 11px 12px}
+  .actions .btn{flex:1}
+  .resp pre{max-height:300px}
+}
+</style>
+</head>
+<body>
+<!-- ================= LOGIN ================= -->
+<section id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true">
+          <path d="M4 17.5V8.2c0-.7.4-1.3 1-1.6l6-3.1c.6-.3 1.3-.3 1.9 0l6 3.1c.6.3 1 .9 1 1.6v9.3" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M8.5 20V13h7v7" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="12" cy="9" r="1.4" fill="#fff"/>
+        </svg>
+      </div>
+      <div>
+        <h1>FLS HR — API Tester</h1>
+        <p>مختبِر نقاط النهاية لسيرفر الموارد البشرية</p>
+      </div>
+    </div>
+
+    <label class="field" style="margin-top:16px">
+      <span class="lbl">عنوان السيرفر (Base URL)</span>
+      <input id="loginBase" class="input mono" dir="ltr" spellcheck="false" autocomplete="off"
+             value="https://flsapi.eliteerp.easygo.systems">
+    </label>
+    <p class="hint" style="margin:-8px 0 0">يُحفظ في هذا المتصفح، ويمكن تعديله قبل الدخول.</p>
+
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="server" aria-selected="true">دخول بالسيرفر</button>
+      <button type="button" role="tab" data-tab="firebase" aria-selected="false">Firebase</button>
+      <button type="button" role="tab" data-tab="anon" aria-selected="false">بدون تسجيل</button>
+    </div>
+
+    <!-- Tab A -->
+    <div class="tabpanel" id="tab-server">
+      <label class="field">
+        <span class="lbl">الرقم القومي (National ID)</span>
+        <input id="loginNid" class="input mono" dir="ltr" inputmode="numeric" maxlength="14"
+               autocomplete="username" spellcheck="false" placeholder="14 رقمًا">
+      </label>
+      <label class="field">
+        <span class="lbl">كلمة المرور</span>
+        <input id="loginPwd" class="input" type="password" autocomplete="current-password">
+      </label>
+      <label class="field">
+        <span class="lbl">معرّف الجهاز (IMEI / deviceId)</span>
+        <input id="loginImei" class="input mono" dir="ltr" spellcheck="false" autocomplete="off">
+      </label>
+      <button class="btn wide" id="btnServerLogin" type="button">تسجيل الدخول</button>
+      <div id="serverMsg"></div>
+      <p class="hint" style="margin-top:10px">
+        يُرسل إلى <span class="mono">POST /api/Login/Login</span> بالحقول NationalID و Password و IMEI و deviceId و Fcm_Token،
+        ويُقرأ التوكن من accessToken أو token أو access_token في الرد.
+      </p>
+    </div>
+
+    <!-- Tab B -->
+    <div class="tabpanel" id="tab-firebase" hidden>
+      <p class="hint" style="margin:0 0 12px">
+        مشروع Firebase: <span class="mono">fls-hr</span>. هذا إدخال تطبيق أندرويد، لذا قد لا تكون بعض خصائص الويب مُفعّلة —
+        سيظهر نص خطأ Firebase كما هو عند الفشل.
+      </p>
+      <label class="field">
+        <span class="lbl">البريد الإلكتروني</span>
+        <input id="fbEmail" class="input mono" dir="ltr" type="email" autocomplete="username" spellcheck="false">
+      </label>
+      <label class="field">
+        <span class="lbl">كلمة المرور</span>
+        <input id="fbPwd" class="input" type="password" autocomplete="current-password">
+      </label>
+      <button class="btn wide" id="btnFbEmail" type="button">دخول بالبريد</button>
+
+      <div style="display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:var(--faint);font-size:12px">
+        <span style="flex:1;height:1px;background:var(--line)"></span> أو برقم الهاتف <span style="flex:1;height:1px;background:var(--line)"></span>
+      </div>
+
+      <label class="field">
+        <span class="lbl">رقم الهاتف (بصيغة دولية)</span>
+        <input id="fbPhone" class="input mono" dir="ltr" type="tel" placeholder="+201234567890" spellcheck="false">
+      </label>
+      <button class="btn ghost wide" id="btnFbSendCode" type="button">إرسال كود التحقق</button>
+      <div id="fbRecaptcha" class="recaptcha-slot"></div>
+
+      <label class="field" style="margin-top:12px">
+        <span class="lbl">كود التحقق</span>
+        <input id="fbCode" class="input mono" dir="ltr" inputmode="numeric" maxlength="6" placeholder="123456">
+      </label>
+      <button class="btn wide" id="btnFbVerify" type="button">تأكيد الكود</button>
+
+      <div id="fbMsg"></div>
+      <div id="fbSession" hidden style="margin-top:10px"></div>
+    </div>
+
+    <!-- Tab C -->
+    <div class="tabpanel" id="tab-anon" hidden>
+      <div class="warn">
+        ستدخل بدون أي جلسة: تُستعرض قائمة نقاط النهاية كاملة وتُرسل الطلبات بلا توكن، لذا ستردّ نقاط النهاية المحمية بـ 401.
+      </div>
+      <button class="btn wide" id="btnAnon" type="button" style="margin-top:12px">متابعة بدون تسجيل</button>
+    </div>
+
+    <div class="login-foot">
+      <p class="hint" style="margin:0">
+        ملاحظة: نداء المتصفح قد يفشل بخطأ CORS إذا لم يكن السيرفر يسمح بهذا النطاق — هذا قيد من السيرفر وليس خللًا في الصفحة.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MAIN ================= -->
+<section id="mainView" hidden>
+  <div class="topbar">
+    <div class="logo" style="width:34px;height:34px;border-radius:11px">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
+        <path d="M4 17.5V8.2c0-.7.4-1.3 1-1.6l6-3.1c.6-.3 1.3-.3 1.9 0l6 3.1c.6.3 1 .9 1 1.6v9.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M8.5 20V13h7v7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="t-title">FLS HR — API Tester</div>
+    <span class="chip" id="sessionChip">بدون تسجيل</span>
+    <div class="spacer"></div>
+    <button class="btn ghost sm" id="btnBackToLogin" type="button">تغيير الجلسة</button>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="panel">
+        <h2>الجلسة</h2>
+        <label class="field" style="margin-bottom:10px">
+          <span class="lbl">Base URL</span>
+          <input id="baseUrl" class="input mono" dir="ltr" spellcheck="false" autocomplete="off">
+        </label>
+        <label class="field" style="margin-bottom:10px">
+          <span class="lbl">Bearer Token</span>
+          <textarea id="token" class="input mono" dir="ltr" rows="3" spellcheck="false" autocomplete="off"
+                    style="font-size:11.5px;min-height:64px"></textarea>
+        </label>
+        <div class="row2">
+          <button class="btn sm" id="btnSaveSession" type="button">حفظ</button>
+          <button class="btn ghost sm" id="btnClearSession" type="button">مسح</button>
+        </div>
+        <p class="hint" id="sessionInfo" style="margin:10px 0 0"></p>
+      </div>
+
+      <div class="panel">
+        <h2>الأقسام</h2>
+        <div class="catnav" id="catNav"></div>
+        <div class="total" style="margin-top:10px"><span>الإجمالي</span><span id="totalCount">47</span></div>
+      </div>
+
+      <div class="panel">
+        <h2>سجل الطلبات</h2>
+        <div class="hist" id="history"></div>
+        <div class="row2" style="margin-top:10px">
+          <button class="btn ghost sm" id="btnClearHistory" type="button">مسح السجل</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="panel" style="padding:12px 14px">
+        <div class="banner">
+          <span style="font-size:18px;line-height:1.2">⚠️</span>
+          <div class="hint" style="color:#7A4D0A">
+            <b>عن خطأ CORS:</b> هذه الصفحة تعمل من المتصفح، فإذا لم يسمح السيرفر بالنطاق الذي تفتح منه الصفحة
+            (Access-Control-Allow-Origin) سيفشل النداء بخطأ CORS أو «Failed to fetch» — وهذا قيد من السيرفر لا خلل في الصفحة.
+            جرّب نفس الطلب من cURL أو من تطبيق دوامي للتأكد.
+          </div>
+        </div>
+      </div>
+      <div id="sections"></div>
+    </main>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+/* =========================================================
+   FLS HR — API Tester
+   قائمة نقاط النهاية منقولة حرفيًا من خريطة ENDPOINTS في تطبيق «دوامي»
+   ========================================================= */
+
+var FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyBVbWPUYhEH6IbYUEAp7PYOnCKGcmdVLHI',
+  authDomain: 'fls-hr.firebaseapp.com',
+  projectId: 'fls-hr',
+  storageBucket: 'fls-hr.firebasestorage.app',
+  messagingSenderId: '986495272072',
+  appId: '1:986495272072:android:ebc2cb8b5c3dc5f2a04b3d'
+};
+
+var CATS = [
+  { id: 'login',    title: 'تسجيل الدخول',   icon: '🔐' },
+  { id: 'attend',   title: 'الحضور والانصراف', icon: '🕒' },
+  { id: 'requests', title: 'الطلبات',         icon: '📝' },
+  { id: 'notifs',   title: 'الإشعارات',       icon: '🔔' }
+];
+
+/* t = نموذج الحقول (جسم الطلب لـ POST، ومعاملات الاستعلام لـ GET) */
+var ENDPOINTS = [
+  /* ---------- تسجيل الدخول (8) ---------- */
+  { c:'login', k:'login', m:'POST', p:'/api/Login/Login', a:false, n:'تسجيل الدخول',
+    t:{ NationalID:'', Password:'', IMEI:'', deviceId:'', Fcm_Token:'' } },
+  { c:'login', k:'logout', m:'POST', p:'/api/Login/Logout', a:true, n:'تسجيل الخروج', t:{} },
+  { c:'login', k:'changePassword', m:'POST', p:'/api/Login/ChangePassword', a:true, n:'تغيير كلمة المرور',
+    t:{ oldPassword:'', newPassword:'' } },
+  { c:'login', k:'changePasswordWithOTP', m:'POST', p:'/api/Login/ChangePasswordWithOTP', a:false, n:'تغيير كلمة المرور بـ OTP',
+    t:{ NationalID:'', OTP:'', newPassword:'', confirmPassword:'', deviceId:'' } },
+  { c:'login', k:'forgetPassword', m:'POST', p:'/api/Login/ForgetPassword', a:false, n:'نسيت كلمة المرور',
+    t:{ NationalID:'', IMEI:'', deviceId:'' } },
+  { c:'login', k:'setFirstPassword', m:'POST', p:'/api/Login/SetFirstPassword', a:false, n:'تعيين كلمة المرور الأولى',
+    t:{ newPassword:'', confirmPassword:'', fcm_token:'', deviceId:'' } },
+  { c:'login', k:'updateToken', m:'POST', p:'/api/Login/UpdateToken', a:true, n:'تحديث توكن الإشعارات (FCM)',
+    t:{ Fcm_Token:'', deviceId:'' } },
+  { c:'login', k:'changeIMEI', m:'POST', p:'/api/Login/ChangeIMEIRequest', a:false, n:'تغيير معرّف الجهاز (IMEI)',
+    t:{ newIMEI:'', deviceId:'' } },
+
+  /* ---------- الحضور والانصراف (12) ---------- */
+  { c:'attend', k:'accountInfo', m:'GET', p:'/api/HR_attend/GetEmpAccountInfo', a:true, n:'بيانات حساب الموظف',
+    t:{ emp_id:'' } },
+  { c:'attend', k:'homeButtons', m:'GET', p:'/api/HR_attend/All_Buttons_Home', a:true, n:'أزرار الشاشة الرئيسية', t:{} },
+  { c:'attend', k:'currentMonthAttend', m:'GET', p:'/api/HR_attend/CurrentMonthAttend', a:true, n:'حضور الشهر الحالي',
+    t:{ emp_id:'', month:'', year:'' } },
+  { c:'attend', k:'monthSummary', m:'GET', p:'/api/HR_attend/EmpAccountMonthSummary', a:true, n:'ملخص الشهر',
+    t:{ emp_id:'', month:'', year:'' } },
+  { c:'attend', k:'assignedShifts', m:'GET', p:'/api/HR_attend/Emp_Assigned_Shifts', a:true, n:'الورديات المعيَّنة',
+    t:{ emp_id:'' } },
+  { c:'attend', k:'shiftInDate', m:'GET', p:'/api/HR_attend/EmpShift_inDate', a:true, n:'وردية تاريخ معيّن',
+    t:{ emp_id:'', shift_date:'' } },
+  { c:'attend', k:'fixedReport', m:'GET', p:'/api/HR_attend/FixedAttendanceReport', a:true, n:'تقرير الحضور (ثابت)',
+    t:{ emp_id:'', fromDate:'', toDate:'' } },
+  { c:'attend', k:'flexReport', m:'GET', p:'/api/HR_attend/FlexAttendanceReport', a:true, n:'تقرير الحضور (مرن)',
+    t:{ emp_id:'', fromDate:'', toDate:'' } },
+  { c:'attend', k:'attend', m:'POST', p:'/api/HR_attend/emp_attend', a:true, n:'تسجيل حضور',
+    t:{ emp_id:'', Latitude:0, Longitude:0, radius:200, attend_inside:true } },
+  { c:'attend', k:'dismiss', m:'POST', p:'/api/HR_attend/emp_dismiss', a:true, n:'تسجيل انصراف',
+    t:{ emp_id:'', Latitude:0, Longitude:0, radius:200, dismiss_inside:true } },
+  { c:'attend', k:'startPermission', m:'POST', p:'/api/HR_attend/emp_start_permission', a:true, n:'بدء إذن',
+    t:{ emp_id:'', permission_type:'', notes:'' } },
+  { c:'attend', k:'endPermission', m:'POST', p:'/api/HR_attend/emp_end_permission', a:true, n:'إنهاء إذن',
+    t:{ emp_id:'', notes:'' } },
+
+  /* ---------- الطلبات (20) ---------- */
+  { c:'requests', k:'requestAbsence', m:'POST', p:'/api/AttendRequest/requestAbsence', a:true, n:'طلب غياب',
+    t:{ absence_date:'', notes:'', emp_id:'' } },
+  { c:'requests', k:'requestLeave', m:'POST', p:'/api/AttendRequest/requestLeave', a:true, n:'طلب إجازة',
+    t:{ leave_type:'', leave_dates:'', notes:'', attachment:'', emp_id:'' } },
+  { c:'requests', k:'requestPermission', m:'POST', p:'/api/AttendRequest/requestPermission', a:true, n:'طلب إذن',
+    t:{ permission_date:'', permission_time:'', permDurationInMinutes:60, notes:'', emp_id:'' } },
+  { c:'requests', k:'addShift', m:'POST', p:'/api/AttendRequest/AddShift', a:true, n:'طلب إضافة وردية',
+    t:{ emp_id:'', shift_date:'', shift_id:'', notes:'' } },
+  { c:'requests', k:'addHours', m:'POST', p:'/api/AttendRequest/AddHours', a:true, n:'طلب إضافة ساعات',
+    t:{ emp_id:'', date:'', hours:0, notes:'' } },
+  { c:'requests', k:'updateAttend', m:'POST', p:'/api/AttendRequest/UpdateAttend', a:true, n:'تعديل حضور',
+    t:{ emp_id:'', id:'', attend_date:'', attend_time:'', notes:'' } },
+  { c:'requests', k:'updateDismiss', m:'POST', p:'/api/AttendRequest/UpdateDismiss', a:true, n:'تعديل انصراف',
+    t:{ emp_id:'', id:'', dismiss_date:'', dismiss_time:'', notes:'' } },
+  { c:'requests', k:'updateHours', m:'POST', p:'/api/AttendRequest/UpdateHours', a:true, n:'تعديل ساعات',
+    t:{ emp_id:'', id:'', hours:0, notes:'' } },
+  { c:'requests', k:'forgetDismiss', m:'POST', p:'/api/AttendRequest/ForgetDismiss', a:true, n:'نسيان انصراف',
+    t:{ emp_id:'', attend_date:'', dismiss_time:'', notes:'' } },
+  { c:'requests', k:'myFixedRequests', m:'GET', p:'/api/AttendRequest/MyFixedRequests', a:true, n:'طلباتي (ثابت)',
+    t:{ emp_id:'', fromDate:'', toDate:'', status_id:'', type_id:'' } },
+  { c:'requests', k:'myFlexRequests', m:'GET', p:'/api/AttendRequest/MyFlexbleRequests', a:true, n:'طلباتي (مرن)',
+    t:{ emp_id:'', fromDate:'', toDate:'', status_id:'', type_id:'' } },
+  { c:'requests', k:'requestDetails', m:'GET', p:'/api/AttendRequest/RequestsDetails', a:true, n:'تفاصيل طلب',
+    t:{ id:'' } },
+  { c:'requests', k:'requestsStatusFilter', m:'GET', p:'/api/AttendRequest/RequestsStatusFilter', a:true, n:'فلاتر حالات الطلبات', t:{} },
+  { c:'requests', k:'fixedTypesFilter', m:'GET', p:'/api/AttendRequest/FixedRequestsTypesFilter', a:true, n:'أنواع الطلبات (ثابت)', t:{} },
+  { c:'requests', k:'flexTypesFilter', m:'GET', p:'/api/AttendRequest/FlexbleRequestsTypesFilter', a:true, n:'أنواع الطلبات (مرن)', t:{} },
+  { c:'requests', k:'fixedShiftByDate', m:'GET', p:'/api/AttendRequest/FixedShiftByDate', a:true, n:'وردية ثابتة بتاريخ',
+    t:{ emp_id:'', date:'' } },
+  { c:'requests', k:'flexShiftByDate', m:'GET', p:'/api/AttendRequest/FlexShiftByDate', a:true, n:'وردية مرنة بتاريخ',
+    t:{ emp_id:'', date:'' } },
+  { c:'requests', k:'allLeaves', m:'GET', p:'/api/AttendRequest/AllLeaves', a:true, n:'كل الإجازات',
+    t:{ emp_id:'' } },
+  { c:'requests', k:'leavesBalance', m:'GET', p:'/api/AttendRequest/EmpAllLeavesBalance', a:true, n:'رصيد الإجازات',
+    t:{ emp_id:'' } },
+  { c:'requests', k:'todayPermissions', m:'GET', p:'/api/AttendRequest/EmpTodayPermissionsLog', a:true, n:'أذونات اليوم',
+    t:{ emp_id:'' } },
+
+  /* ---------- الإشعارات (7) ---------- */
+  { c:'notifs', k:'fixedNotifications', m:'GET', p:'/api/Notifications/FixedNotifications', a:true, n:'إشعارات (ثابت)',
+    t:{ emp_id:'' } },
+  { c:'notifs', k:'flexNotifications', m:'GET', p:'/api/Notifications/FlexbleNotifications', a:true, n:'إشعارات (مرن)',
+    t:{ emp_id:'' } },
+  { c:'notifs', k:'notificationsCount', m:'GET', p:'/api/Notifications/NotificationsCount', a:true, n:'عدد الإشعارات',
+    t:{ emp_id:'' } },
+  { c:'notifs', k:'notificationsStatus', m:'GET', p:'/api/Notifications/NotificationsStatus', a:true, n:'حالة الإشعار',
+    t:{ emp_id:'', id:'' } },
+  { c:'notifs', k:'notifFixedTypes', m:'GET', p:'/api/Notifications/NotificationsFixedRequestTypes', a:true, n:'أنواع إشعارات (ثابت)', t:{} },
+  { c:'notifs', k:'notifFlexTypes', m:'GET', p:'/api/Notifications/NotificationsFlexableRequestTypes', a:true, n:'أنواع إشعارات (مرن)', t:{} },
+  { c:'notifs', k:'markRead', m:'POST', p:'/api/Notifications/MarkNotificationAsRead', a:true, n:'تعليم الإشعار كمقروء',
+    t:{ id:'' } }
+];
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var LS = 'fls_hr_api_tester_v1';
+  var BASE_DEFAULT = 'https://flsapi.eliteerp.easygo.systems';
+  var TIMEOUT = 25000;
+
+  var S = { baseUrl: BASE_DEFAULT, token: '', empId: '', empName: '', mode: 'anon', deviceId: '', history: [] };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function genDeviceId() {
+    var s = '35';
+    for (var i = 0; i < 13; i++) s += Math.floor(Math.random() * 10);
+    return s;
+  }
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(LS);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o === 'object') {
+          S.baseUrl = o.baseUrl || BASE_DEFAULT;
+          S.token = o.token || '';
+          S.empId = o.empId || '';
+          S.empName = o.empName || '';
+          S.mode = o.mode || 'anon';
+          S.deviceId = o.deviceId || '';
+          S.history = Array.isArray(o.history) ? o.history : [];
+        }
+      }
+    } catch (e) { }
+    if (!S.deviceId) S.deviceId = genDeviceId();
+  }
+  function save() {
+    try {
+      localStorage.setItem(LS, JSON.stringify({
+        baseUrl: S.baseUrl, token: S.token, empId: S.empId, empName: S.empName,
+        mode: S.mode, deviceId: S.deviceId, history: S.history.slice(0, 40)
+      }));
+    } catch (e) { }
+  }
+  function base() { return String(S.baseUrl || BASE_DEFAULT).replace(/\/+$/, ''); }
+
+  /* ---------- استخراج التوكن من الرد (accessToken / token / access_token) ---------- */
+  function normKey(k) { return String(k).toLowerCase().replace(/[_\s-]/g, ''); }
+  function dig(obj, names, depth) {
+    if (!obj || typeof obj !== 'object' || depth > 3) return null;
+    var keys = Object.keys(obj);
+    for (var i = 0; i < keys.length; i++) {
+      var n = normKey(keys[i]);
+      if (names.indexOf(n) !== -1) {
+        var v = obj[keys[i]];
+        if (v != null && String(v).length > 8 && typeof v !== 'object') return String(v);
+      }
+    }
+    for (var j = 0; j < keys.length; j++) {
+      var child = obj[keys[j]];
+      if (child && typeof child === 'object') {
+        var found = dig(child, names, depth + 1);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+  function findToken(j) { return dig(j, ['accesstoken', 'token', 'jwt', 'bearer'], 0); }
+  function findEmpId(j) { return dig(j, ['empid', 'employeeid', 'empidentity'], 0); }
+  function findEmpName(j) { return dig(j, ['empname', 'employeename', 'name'], 0); }
+
+  /* ================= LOGIN VIEW ================= */
+  var activeTab = 'server';
+  function setTab(name) {
+    activeTab = name;
+    ['server', 'firebase', 'anon'].forEach(function (t) {
+      var btn = document.querySelector('.tabs button[data-tab="' + t + '"]');
+      var pan = $('tab-' + t);
+      if (btn) btn.setAttribute('aria-selected', t === name ? 'true' : 'false');
+      if (pan) pan.hidden = (t !== name);
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+    b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+  });
+
+  function showLoginMsg(el, html, cls) {
+    el.innerHTML = '<div class="' + (cls || 'err') + '">' + html + '</div>';
+  }
+
+  function enterApp(mode) {
+    S.mode = mode;
+    save();
+    $('loginView').hidden = true;
+    $('mainView').hidden = false;
+    renderMain();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---- Tab A: login through the server ---- */
+  $('btnServerLogin').addEventListener('click', async function () {
+    var nid = ($('loginNid').value || '').trim();
+    var pwd = $('loginPwd').value || '';
+    var imei = ($('loginImei').value || '').trim() || S.deviceId;
+    var msg = $('serverMsg');
+    msg.innerHTML = '';
+    if (!/^\d{14}$/.test(nid)) { showLoginMsg(msg, 'الرقم القومي لازم يكون 14 رقمًا'); return; }
+    if (pwd.length < 6) { showLoginMsg(msg, 'كلمة المرور 6 أحرف على الأقل'); return; }
+
+    S.baseUrl = ($('loginBase').value || '').trim().replace(/\/+$/, '') || BASE_DEFAULT;
+    S.deviceId = imei;
+    save();
+
+    var btn = $('btnServerLogin');
+    btn.disabled = true; btn.textContent = 'جارٍ الدخول…';
+    var url = base() + '/api/Login/Login';
+    var t0 = performance.now();
+    try {
+      var res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Lang': 'ar' },
+        body: JSON.stringify({ NationalID: nid, Password: pwd, IMEI: imei, deviceId: imei, Fcm_Token: '' })
+      });
+      var text = await res.text();
+      var ms = Math.round(performance.now() - t0);
+      var json = null;
+      try { json = JSON.parse(text); } catch (e) { }
+      if (!res.ok) {
+        showLoginMsg(msg, '<b>فشل الدخول — HTTP ' + res.status + '</b> (' + ms + ' ms)<br><br>' +
+          '<span class="mono" style="font-size:12px">' + esc(text.slice(0, 1500) || '(رد فارغ)') + '</span>');
+        return;
+      }
+      var token = json ? findToken(json) : null;
+      if (!token) {
+        showLoginMsg(msg, '<b>نجح الرد (HTTP ' + res.status + ') لكن لم أجد توكنًا في الحقول accessToken / token / access_token.</b><br><br>' +
+          '<span class="mono" style="font-size:12px">' + esc(text.slice(0, 1500) || '(رد فارغ)') + '</span>', 'warn');
+        return;
+      }
+      S.token = token;
+      S.empId = (json && findEmpId(json)) || '';
+      S.empName = (json && findEmpName(json)) || '';
+      save();
+      toast('تم تسجيل الدخول');
+      enterApp('server');
+    } catch (e) {
+      showLoginMsg(msg, '<b>تعذّر إرسال الطلب</b><br><span class="mono" style="font-size:12px">' +
+        esc((e && e.message) || String(e)) + '</span><br><br>غالبًا بسبب CORS أو الشبكة — راجع الملاحظة أسفل الصفحة.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'تسجيل الدخول';
+    }
+  });
+
+  /* ---- Tab B: Firebase ---- */
+  var fbApp = null, fbAuth = null, fbConfirm = null, fbRecaptcha = null;
+  function initFirebase() {
+    if (fbAuth) return fbAuth;
+    if (typeof firebase === 'undefined' || !firebase.initializeApp) {
+      throw new Error('تعذّر تحميل Firebase SDK من gstatic — تحقّق من الشبكة.');
+    }
+    if (!fbApp) fbApp = firebase.initializeApp(FIREBASE_CONFIG);
+    fbAuth = firebase.auth();
+    return fbAuth;
+  }
+  function fbShow(html, cls) { showLoginMsg($('fbMsg'), html, cls); }
+  function fbError(prefix, e) {
+    var code = (e && e.code) ? e.code : '';
+    var message = (e && e.message) ? e.message : String(e);
+    fbShow('<b>' + esc(prefix) + '</b><br>' + (code ? '<span class="mono">' + esc(code) + '</span><br>' : '') +
+      '<span class="mono" style="font-size:12px">' + esc(message) + '</span>');
+  }
+  function fbSignedIn(user) {
+    var who = user.email || user.phoneNumber || user.uid;
+    var box = $('fbSession');
+    box.hidden = false;
+    box.innerHTML =
+      '<div class="ok">تم تسجيل الدخول إلى Firebase: <b class="mono">' + esc(who) + '</b></div>' +
+      '<div class="row2" style="margin-top:10px">' +
+      '<button class="btn sm" type="button" id="btnFbToken">استخدام توكن Firebase كـ Bearer</button>' +
+      '<button class="btn ghost sm" type="button" id="btnFbEnter">متابعة إلى القائمة</button></div>' +
+      '<p class="hint" style="margin-top:8px">توكن Firebase يخصّ Firebase فقط، وقد لا يقبله سيرفر FLS؛ توكن السيرفر يأتي من تبويب «دخول بالسيرفر».</p>';
+    $('btnFbEnter').addEventListener('click', function () { enterApp('firebase'); });
+    $('btnFbToken').addEventListener('click', async function () {
+      try {
+        var t = await user.getIdToken(true);
+        S.token = t; save();
+        toast('تم حفظ توكن Firebase كـ Bearer');
+        enterApp('firebase');
+      } catch (e) { fbError('تعذّر قراءة التوكن', e); }
+    });
+  }
+
+  $('btnFbEmail').addEventListener('click', async function () {
+    var email = ($('fbEmail').value || '').trim();
+    var pwd = $('fbPwd').value || '';
+    if (!email || !pwd) { fbShow('اكتب البريد وكلمة المرور', 'warn'); return; }
+    var btn = $('btnFbEmail');
+    btn.disabled = true; btn.textContent = 'جارٍ الدخول…';
+    try {
+      var auth = initFirebase();
+      var cred = await auth.signInWithEmailAndPassword(email, pwd);
+      fbShow('<div class="ok">تم تسجيل الدخول إلى Firebase.</div>');
+      fbSignedIn(cred.user);
+    } catch (e) {
+      fbError('فشل تسجيل الدخول بـ Firebase', e);
+    } finally {
+      btn.disabled = false; btn.textContent = 'دخول بالبريد';
+    }
+  });
+
+  $('btnFbSendCode').addEventListener('click', async function () {
+    var phone = ($('fbPhone').value || '').trim();
+    if (!/^\+\d{8,15}$/.test(phone)) { fbShow('اكتب الرقم بصيغة دولية مثل +201234567890', 'warn'); return; }
+    var btn = $('btnFbSendCode');
+    btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
+    try {
+      var auth = initFirebase();
+      if (!fbRecaptcha) {
+        fbRecaptcha = new firebase.auth.RecaptchaVerifier('fbRecaptcha', { size: 'normal' });
+      }
+      fbConfirm = await auth.signInWithPhoneNumber(phone, fbRecaptcha);
+      fbShow('<div class="ok">تم إرسال كود التحقق. اكتبه بالأسفل.</div>');
+    } catch (e) {
+      fbError('فشل إرسال كود التحقق', e);
+      try { if (fbRecaptcha) { fbRecaptcha.clear(); fbRecaptcha = null; } } catch (x) { }
+    } finally {
+      btn.disabled = false; btn.textContent = 'إرسال كود التحقق';
+    }
+  });
+
+  $('btnFbVerify').addEventListener('click', async function () {
+    var code = ($('fbCode').value || '').trim();
+    if (!fbConfirm) { fbShow('أرسل الكود أولًا.', 'warn'); return; }
+    if (!code) { fbShow('اكتب الكود.', 'warn'); return; }
+    var btn = $('btnFbVerify');
+    btn.disabled = true; btn.textContent = 'جارٍ التأكيد…';
+    try {
+      var cred = await fbConfirm.confirm(code);
+      fbShow('<div class="ok">تم تأكيد الرقم.</div>');
+      fbSignedIn(cred.user);
+    } catch (e) {
+      fbError('فشل تأكيد الكود', e);
+    } finally {
+      btn.disabled = false; btn.textContent = 'تأكيد الكود';
+    }
+  });
+
+  /* ---- Tab C: anonymous ---- */
+  $('btnAnon').addEventListener('click', function () {
+    S.baseUrl = ($('loginBase').value || '').trim().replace(/\/+$/, '') || BASE_DEFAULT;
+    save();
+    enterApp('anon');
+  });
+
+  $('loginBase').addEventListener('change', function () {
+    S.baseUrl = (this.value || '').trim().replace(/\/+$/, '') || BASE_DEFAULT;
+    save();
+  });
+
+  /* ================= MAIN VIEW ================= */
+  function renderMain() {
+    $('baseUrl').value = S.baseUrl;
+    $('token').value = S.token;
+    var chip = $('sessionChip');
+    chip.textContent = S.mode === 'server' ? 'جلسة سيرفر' : (S.mode === 'firebase' ? 'Firebase' : 'بدون تسجيل');
+    var info = [];
+    if (S.empName) info.push('الموظف: ' + S.empName);
+    if (S.empId) info.push('emp_id: ' + S.empId);
+    info.push('معرّف الجهاز: ' + S.deviceId);
+    if (!S.token) info.push('لا يوجد توكن — النقاط المحمية ستردّ 401.');
+    $('sessionInfo').textContent = info.join(' · ');
+
+    var nav = $('catNav');
+    nav.innerHTML = CATS.map(function (c) {
+      var n = ENDPOINTS.filter(function (e) { return e.c === c.id; }).length;
+      return '<button type="button" data-cat="' + c.id + '"><span>' + c.icon + '</span><span>' + c.title +
+        '</span><span class="count">' + n + '</span></button>';
+    }).join('');
+    $('totalCount').textContent = ENDPOINTS.length;
+    Array.prototype.forEach.call(nav.querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () {
+        var sec = document.getElementById('sec-' + b.getAttribute('data-cat'));
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    var host = $('sections');
+    host.innerHTML = CATS.map(function (c) {
+      var list = ENDPOINTS.filter(function (e) { return e.c === c.id; });
+      return '<section class="section" id="sec-' + c.id + '">' +
+        '<h2><span>' + c.icon + '</span><span>' + c.title + '</span><span class="count">' + list.length + '</span></h2>' +
+        list.map(cardHTML).join('') + '</section>';
+    }).join('');
+
+    Array.prototype.forEach.call(host.querySelectorAll('.card'), wireCard);
+    renderHistory();
+  }
+
+  function tmpl(ep) {
+    var o = {};
+    Object.keys(ep.t).forEach(function (k) {
+      var v = ep.t[k];
+      if (k === 'emp_id' && S.empId) v = S.empId;
+      if ((k === 'IMEI' || k === 'deviceId' || k === 'newIMEI') && S.deviceId) v = S.deviceId;
+      o[k] = v;
+    });
+    return JSON.stringify(o, null, 2);
+  }
+
+  function cardHTML(ep) {
+    var isGet = ep.m === 'GET';
+    return '<div class="card" data-k="' + ep.k + '" data-m="' + ep.m + '" data-p="' + esc(ep.p) + '" data-a="' + (ep.a ? '1' : '0') + '">' +
+      '<button class="card-hd" type="button" aria-expanded="false">' +
+        '<span class="badge ' + ep.m.toLowerCase() + '">' + ep.m + '</span>' +
+        '<span class="grow"><span class="name">' + esc(ep.n) + '</span>' +
+        '<span class="path mono">' + esc(ep.p) + '</span></span>' +
+        '<span class="caret">▾</span>' +
+      '</button>' +
+      '<div class="card-bd" hidden>' +
+        '<div class="lblrow"><span>جسم الطلب (JSON)</span>' +
+          '<span class="hint">' + (isGet ? 'طلبات GET لا ترسل جسمًا' : 'يُرسل كـ application/json') + '</span></div>' +
+        '<textarea class="input req mono" spellcheck="false" dir="ltr" ' +
+          (isGet ? 'disabled placeholder="(لا يوجد جسم طلب لطلبات GET)"' : '') + '>' +
+          (isGet ? '' : esc(tmpl(ep))) + '</textarea>' +
+        (isGet
+          ? '<div class="lblrow"><span>معاملات الاستعلام (Query)</span><span class="hint">تُضاف إلى الرابط</span></div>' +
+            '<textarea class="input q mono" spellcheck="false" dir="ltr">' + esc(tmpl(ep)) + '</textarea>'
+          : '') +
+        '<div class="actions">' +
+          '<button class="btn sm act-send" type="button">إرسال</button>' +
+          '<button class="btn ghost sm act-curl" type="button">نسخ cURL</button>' +
+          '<label class="toggle" title="افتراضيًا لا يُضمَّن التوكن في الأمر المنسوخ">' +
+            '<input type="checkbox" class="act-token"> تضمين التوكن في cURL</label>' +
+        '</div>' +
+        '<div class="resp" hidden></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function wireCard(card) {
+    var hd = card.querySelector('.card-hd');
+    var bd = card.querySelector('.card-bd');
+    hd.addEventListener('click', function () {
+      var open = !card.classList.contains('open');
+      card.classList.toggle('open', open);
+      bd.hidden = !open;
+      hd.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    card.querySelector('.act-send').addEventListener('click', function () { sendCard(card); });
+    card.querySelector('.act-curl').addEventListener('click', function () { copyCurl(card); });
+  }
+
+  function readPayload(card, ep) {
+    var el = ep.m === 'GET' ? card.querySelector('textarea.q') : card.querySelector('textarea.req');
+    var raw = el ? el.value.trim() : '';
+    if (!raw) return { ok: true, value: {} };
+    try {
+      var v = JSON.parse(raw);
+      if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('لازم يكون كائن JSON');
+      return { ok: true, value: v };
+    } catch (e) {
+      return { ok: false, error: 'نص الحقول ليس JSON صالحًا: ' + e.message };
+    }
+  }
+
+  function queryString(obj) {
+    var parts = [];
+    Object.keys(obj).forEach(function (k) {
+      var v = obj[k];
+      if (v !== undefined && v !== null && v !== '') parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
+    });
+    return parts.join('&');
+  }
+
+  function respBox(card) { return card.querySelector('.resp'); }
+
+  function showResp(card, info) {
+    var box = respBox(card);
+    box.hidden = false;
+    var cls = 's0', label = 'ERR';
+    if (typeof info.status === 'number') {
+      label = String(info.status);
+      cls = info.status >= 500 ? 's4' : (info.status >= 400 ? 's3' : 's2');
+    }
+    box.innerHTML =
+      '<div class="resp-hd"><span class="pill ' + cls + '">' + esc(label) + '</span>' +
+      (info.ms != null ? '<span class="pill">' + info.ms + ' ms</span>' : '') +
+      (info.note ? '<span class="pill">' + esc(info.note) + '</span>' : '') +
+      '<span style="flex:1"></span>' +
+      '<button class="pill" type="button" style="border:0;cursor:pointer" data-copy>نسخ الرد</button></div>' +
+      '<pre>' + esc(info.text || '') + '</pre>';
+    var btn = box.querySelector('[data-copy]');
+    if (btn) btn.addEventListener('click', function () { copyText(info.text || '', 'تم نسخ الرد'); });
+  }
+
+  async function sendCard(card) {
+    var ep = { m: card.getAttribute('data-m'), p: card.getAttribute('data-p'), a: card.getAttribute('data-a') === '1' };
+    var parsed = readPayload(card, ep);
+    if (!parsed.ok) { showResp(card, { text: parsed.error, note: 'JSON غير صالح' }); return; }
+
+    var url = base() + ep.p;
+    if (ep.m === 'GET') {
+      var q = queryString(parsed.value);
+      if (q) url += '?' + q;
+    }
+    var headers = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Lang': 'ar' };
+    if (ep.a && S.token) headers['Authorization'] = 'Bearer ' + S.token;
+
+    var btn = card.querySelector('.act-send');
+    btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, TIMEOUT) : null;
+    var t0 = performance.now();
+    try {
+      var res = await fetch(url, {
+        method: ep.m,
+        headers: headers,
+        body: ep.m === 'GET' ? undefined : JSON.stringify(parsed.value),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      var text = await res.text();
+      var ms = Math.round(performance.now() - t0);
+      if (timer) clearTimeout(timer);
+      var pretty = text;
+      try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch (e) { }
+      showResp(card, { status: res.status, ms: ms, text: pretty || '(رد فارغ)', note: res.headers.get('content-type') || '' });
+      pushHistory({ m: ep.m, p: ep.p, url: url, status: res.status, ms: ms, req: ep.m === 'GET' ? null : parsed.value, res: (pretty || '').slice(0, 3000), ts: Date.now() });
+    } catch (e) {
+      if (timer) clearTimeout(timer);
+      var ms2 = Math.round(performance.now() - t0);
+      var m = (e && e.name === 'AbortError')
+        ? 'انتهت المهلة بعد ' + (TIMEOUT / 1000) + ' ثانية'
+        : ((e && e.message) || String(e));
+      var extra = /Failed to fetch|NetworkError|Load failed/i.test(m)
+        ? '\n\nغالبًا CORS أو مشكلة شبكة: السيرفر لا يسمح بهذا النطاق، أو أن الرابط غير متاح من المتصفح.'
+        : '';
+      showResp(card, { ms: ms2, text: 'فشل الطلب: ' + m + extra, note: 'طلب فاشل' });
+      pushHistory({ m: ep.m, p: ep.p, url: url, status: null, ms: ms2, req: ep.m === 'GET' ? null : parsed.value, res: 'ERR: ' + m, ts: Date.now() });
+    } finally {
+      btn.disabled = false; btn.textContent = 'إرسال';
+    }
+  }
+
+  function curlFor(card, includeToken) {
+    var ep = { m: card.getAttribute('data-m'), p: card.getAttribute('data-p'), a: card.getAttribute('data-a') === '1' };
+    var parsed = readPayload(card, ep);
+    var url = base() + ep.p;
+    if (ep.m === 'GET') {
+      var q = parsed.ok ? queryString(parsed.value) : '';
+      if (q) url += '?' + q;
+    }
+    var lines = ['curl -X ' + ep.m + " '" + url + "'"];
+    lines.push("  -H 'Content-Type: application/json'");
+    lines.push("  -H 'Accept: application/json'");
+    lines.push("  -H 'Lang: ar'");
+    if (includeToken && ep.a && S.token) lines.push("  -H 'Authorization: Bearer " + S.token + "'");
+    if (ep.m === 'POST') lines.push("  --data '" + JSON.stringify(parsed.ok ? parsed.value : {}) + "'");
+    return lines.join(' \\\n');
+  }
+
+  function copyCurl(card) {
+    var inc = card.querySelector('.act-token').checked;
+    var cmd = curlFor(card, inc);
+    var needsToken = card.getAttribute('data-a') === '1';
+    copyText(cmd, inc ? 'تم نسخ cURL مع التوكن' : (needsToken && S.token ? 'تم نسخ cURL بدون التوكن' : 'تم نسخ cURL'));
+  }
+
+  function copyText(text, msg) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast(msg); } catch (e) { toast('تعذّر النسخ — حدّد النص يدويًا'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg); }, fallback);
+    } else fallback();
+  }
+
+  /* ---------- history ---------- */
+  function pushHistory(entry) {
+    S.history.unshift(entry);
+    if (S.history.length > 40) S.history.length = 40;
+    save();
+    renderHistory();
+  }
+  function renderHistory() {
+    var host = $('history');
+    if (!S.history.length) {
+      host.innerHTML = '<p class="hint" style="margin:0">لا طلبات بعد.</p>';
+      return;
+    }
+    host.innerHTML = S.history.map(function (h, i) {
+      var st = h.status == null ? 'ERR' : String(h.status);
+      var color = h.status == null ? '#B42318' : (h.status >= 400 ? '#B45309' : '#067647');
+      var time = new Date(h.ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      return '<details class="item-d"><summary>' +
+        '<span class="st mono" style="color:' + color + '">' + esc(st) + '</span>' +
+        '<span class="p mono">' + esc(h.m + ' ' + h.p) + '</span>' +
+        '<span class="hint" style="font-size:11px">' + esc(time) + '</span>' +
+        '</summary>' +
+        '<div class="mono" style="font-size:10.5px;color:#64748B;margin-top:6px;word-break:break-all">' + esc(h.url) + '</div>' +
+        (h.req ? '<div class="mono" style="font-size:10.5px;color:#64748B;margin-top:4px;word-break:break-all">' + esc(JSON.stringify(h.req)) + '</div>' : '') +
+        '<pre>' + esc(h.res || '') + '</pre>' +
+        '</details>';
+    }).join('');
+    Array.prototype.forEach.call(host.querySelectorAll('summary'), function (s) {
+      s.style.cursor = 'pointer';
+    });
+  }
+
+  $('btnClearHistory').addEventListener('click', function () {
+    S.history = [];
+    save();
+    renderHistory();
+    toast('تم مسح السجل');
+  });
+
+  /* ---------- session controls ---------- */
+  $('btnSaveSession').addEventListener('click', function () {
+    S.baseUrl = ($('baseUrl').value || '').trim().replace(/\/+$/, '') || BASE_DEFAULT;
+    S.token = ($('token').value || '').trim();
+    save();
+    renderMain();
+    toast('تم الحفظ');
+  });
+  $('btnClearSession').addEventListener('click', function () {
+    S.token = '';
+    S.empId = '';
+    S.empName = '';
+    save();
+    renderMain();
+    toast('تم مسح التوكن');
+  });
+  $('btnBackToLogin').addEventListener('click', function () {
+    $('mainView').hidden = true;
+    $('loginView').hidden = false;
+    $('loginBase').value = S.baseUrl;
+    $('loginImei').value = S.deviceId;
+    $('serverMsg').innerHTML = '';
+  });
+
+  /* ---------- boot ---------- */
+  load();
+  $('loginBase').value = S.baseUrl;
+  $('loginImei').value = S.deviceId;
+  setTab('server');
+  if (S.mode !== 'anon' || S.token) {
+    // الجلسة محفوظة من زيارة سابقة: افتح القائمة مباشرة
+    enterApp(S.mode || 'anon');
+  }
+})();
+</script>
+</body>
+</html>
