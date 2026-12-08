@@ -273,8 +273,27 @@ input{font-family:inherit;font-size:inherit;color:inherit}
     return null;
   }
   function findToken(j) { return dig(j, ['accesstoken', 'token', 'jwt', 'bearer', 'access_token'], 0); }
-  function findEmpId(j) { return dig(j, ['empid', 'employeeid', 'empidentity', 'id'], 0); }
-  function findEmpName(j) { return dig(j, ['empname', 'employeename', 'name'], 0); }
+  /* name and id can be short ("1024"), so no minimum length here */
+  function pick(obj, names, depth) {
+    if (!obj || typeof obj !== 'object' || depth > 3) return '';
+    var keys = Object.keys(obj);
+    for (var i = 0; i < keys.length; i++) {
+      if (names.indexOf(normKey(keys[i])) !== -1) {
+        var v = obj[keys[i]];
+        if (v != null && typeof v !== 'object' && String(v).trim()) return String(v).trim();
+      }
+    }
+    for (var j = 0; j < keys.length; j++) {
+      var child = obj[keys[j]];
+      if (child && typeof child === 'object') {
+        var found = pick(child, names, depth + 1);
+        if (found) return found;
+      }
+    }
+    return '';
+  }
+  function findEmpId(j) { return pick(j, ['empid', 'employeeid', 'empidentity', 'employeecode'], 0); }
+  function findEmpName(j) { return pick(j, ['empname', 'employeename', 'fullname', 'empfullname'], 0); }
 
   /* ---------- Arabic labels for the fields the API returns ---------- */
   var LABELS = {
@@ -296,6 +315,8 @@ input{font-family:inherit;font-size:inherit;color:inherit}
     earlyleavedays: 'انصراف مبكر', earlyleave: 'انصراف مبكر',
     vacationdays: 'أيام الإجازات', vacation: 'الإجازات', holidays: 'الإجازات',
     permissiondays: 'الأذون', permissions: 'الأذون', permission: 'الأذون',
+    fromtime: 'من', totime: 'إلى', starttime: 'البداية', endtime: 'النهاية',
+    fromdate: 'من تاريخ', todate: 'إلى تاريخ', fromhour: 'من', tohour: 'إلى',
     workhours: 'ساعات العمل', totalhours: 'ساعات العمل', totaltime: 'إجمالي الوقت', workinghours: 'ساعات العمل',
     lateminutes: 'دقائق التأخير', delayminutes: 'دقائق التأخير', delay: 'التأخير',
     earlyminutes: 'دقائق انصراف مبكر',
